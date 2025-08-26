@@ -15,27 +15,6 @@ namespace Lagerverwaltung.Views
         bool aktualisiert = false;
         bool zurücksetzen = false;
         private List<LagerItem> lagerListe = new List<LagerItem>();
-        //private void Window_Loaded(object sender, RoutedEventArgs e)
-        //{
-        //    LoadFilters();
-        //    LoadLager();
-        //}
-        //private void LoadFilters()
-        //{
-        //    // Typ laden
-        //    var dtTyp = DatabaseHelper.ExecuteQuery("SELECT DISTINCT Typ FROM Lager");
-        //    var typList = dtTyp.AsEnumerable()
-        //                       .Select(r => r["Typ"].ToString())
-        //                       .ToList();
-
-        //    typList.Insert(0, "Bitte wählen");
-        //    cmbTypFilter.ItemsSource = typList;
-        //    cmbTypFilter.SelectedIndex = 0;
-
-        //    // Wert und Bezeichnung erstmal leer setzen
-        //    cmbWertFilter.ItemsSource = null;
-        //    cmbBezeichnungFilter.ItemsSource = null;
-        //}
         private void LoadDependentFilter(string selectedTyp)
         {
             if (selectedTyp == "Bitte wählen")

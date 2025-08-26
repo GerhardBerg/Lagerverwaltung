@@ -1,17 +1,8 @@
 ﻿using Lagerverwaltung.Data;
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.Data.SqlClient;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Shapes;
 
 namespace Lagerverwaltung.Views
 {
@@ -20,21 +11,83 @@ namespace Lagerverwaltung.Views
     /// </summary>
     public partial class Bestellungen : Window
     {
+        bool aktualisiert = false;
+        bool zurücksetzen = false;
         public Bestellungen()
         {
             InitializeComponent();
-            LadeTypen();
+            LoadFilterLists();
             LadeBestellungen();
         }
-        private void LadeTypen()
+        private void LoadFilterLists()
         {
-            var dt = DatabaseHelper.ExecuteQuery("SELECT DISTINCT Typ FROM Lager WHERE Typ IS NOT NULL");
+            var dt1 = DatabaseHelper.ExecuteQuery("SELECT DISTINCT Typ FROM Lager WHERE Typ IS NOT NULL");
+            cbTyp.Items.Clear();
+
+            foreach (System.Data.DataRow row in dt1.Rows)
+            {
+                cbTyp.Items.Add(row["Typ"].ToString());
+            }
+
+            var dt2 = DatabaseHelper.ExecuteQuery("SELECT DISTINCT Wert FROM Lager WHERE Wert IS NOT NULL");
+            foreach (System.Data.DataRow row in dt2.Rows)
+            {
+                cbWert.Items.Add(row["Wert"].ToString());
+            }
+        }
+        private void Filter_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            string comboBoxName = "";
+            if (sender is ComboBox comboBox)
+            {
+                comboBoxName = comboBox.Name;
+            }
+            if (comboBoxName == "cbTyp" && !aktualisiert && !zurücksetzen)
+            {
+                aktualisiert = true;
+                string selectedTyp = cbTyp.SelectedItem.ToString();
+                LadeWerte(selectedTyp);
+            }
+            else if (comboBoxName == "cbWert" && !aktualisiert && !zurücksetzen)
+            {
+                if (cbTyp.SelectedIndex == -1)
+                {
+                    aktualisiert = true;
+                    string selectedTyp = cbWert.SelectedItem.ToString();
+                    LadeTypen(selectedTyp);
+                }
+            }
+            aktualisiert = false;
+        }
+        private void LadeTypen(string selectedTyp)
+        {
+            var dt = DatabaseHelper.ExecuteQuery("SELECT DISTINCT Typ FROM Lager WHERE Wert = @Wert AND Typ IS NOT NULL",
+                new SqlParameter("@Wert", selectedTyp));
             cbTyp.Items.Clear();
 
             foreach (System.Data.DataRow row in dt.Rows)
             {
                 cbTyp.Items.Add(row["Typ"].ToString());
             }
+
+            if (cbTyp.Items.Count == 1)
+            {
+                cbTyp.SelectedIndex = 0;
+            }
+        }
+        private void LadeWerte(string selectedTyp)
+        {
+            var dt = DatabaseHelper.ExecuteQuery("SELECT DISTINCT Wert FROM Lager WHERE Typ = @Typ AND Wert IS NOT NULL",
+                new SqlParameter("@Typ", selectedTyp));
+            //var dt = DatabaseHelper.ExecuteQuery("SELECT DISTINCT Wert FROM Lager WHERE Wert IS NOT NULL");
+            cbWert.Items.Clear();
+
+            foreach (System.Data.DataRow row in dt.Rows)
+            {
+                cbWert.Items.Add(row["Wert"].ToString());
+            }
+
+
         }
         private void LadeBestellungen()
         {
@@ -49,6 +102,7 @@ namespace Lagerverwaltung.Views
         private void Speichern_Click(object sender, RoutedEventArgs e)
         {
             string typ = "";
+            string wert = "";
             //if (cbTyp.SelectedItem == null)
             //{
             //    string typNeu = cbTyp.Text;
@@ -58,17 +112,17 @@ namespace Lagerverwaltung.Views
             //    typ = cbTyp.SelectedItem?.ToString() ?? "";
             //}
             try
-                {
-                    string preisText = txtPreis.Text.Replace(',', '.');
+            {
+                string preisText = txtPreis.Text.Replace(',', '.');
 
-                    string sql = $@"
+                string sql = $@"
                     INSERT INTO Bestellung 
                     (Bestelldatum, Bestellmenge, Typ, Wert, Bezeichnung, Preis, Lieferant, Bestellnummer,status)
                     VALUES
                     ('{dpBestelldatum.SelectedDate:yyyy-MM-dd}',
                      {int.Parse(txtBestellmenge.Text)},
                      '{typ = cbTyp.SelectedItem?.ToString() ?? cbTyp.Text}',
-                     '{txtWert.Text}',
+                     '{wert = cbWert.SelectedItem?.ToString() ?? cbWert.Text}',
                      '{txtBezeichnung.Text}',
                      '{preisText}',
                      
@@ -76,21 +130,22 @@ namespace Lagerverwaltung.Views
                      '{txtBestellnummer.Text}',
                      'bestellt')";
 
-                    DatabaseHelper.ExecuteNonQuery(sql);
-                    LadeBestellungen();
-                    MessageBox.Show("Bestellung gespeichert.");
-                    EingabeLeeren();
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show("Fehler beim Speichern: " + ex.Message);
-                    //'{decimal.Parse(txtPreis.Text)}',
-                }
+                DatabaseHelper.ExecuteNonQuery(sql);
+                LadeBestellungen();
+                MessageBox.Show("Bestellung gespeichert.");
+                EingabeLeeren();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Fehler beim Speichern: " + ex.Message);
+                //'{decimal.Parse(txtPreis.Text)}',
+            }
         }
         private void EingabeLeeren()
         {
             txtBestellmenge.Text = "";
-            txtWert.Text = "";
+            cbWert.SelectedItem = null;
+            cbWert.Text = "";
             txtBezeichnung.Text = "";
             txtPreis.Text = "";
             txtLieferant.Text = "";
