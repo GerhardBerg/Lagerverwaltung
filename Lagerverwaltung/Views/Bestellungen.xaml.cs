@@ -37,6 +37,7 @@ namespace Lagerverwaltung.Views
         }
         private void Filter_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
+            var combo = sender as ComboBox;
             string comboBoxName = "";
             if (sender is ComboBox comboBox)
             {
@@ -93,12 +94,10 @@ namespace Lagerverwaltung.Views
         {
             dgBestellungen.ItemsSource = DatabaseHelper.ExecuteQuery("SELECT * FROM Bestellung where Status='bestellt'").DefaultView;
         }
-
         private void Close_Click(object sender, RoutedEventArgs e)
         {
             Close();
         }
-
         private void Speichern_Click(object sender, RoutedEventArgs e)
         {
             string typ = "";
@@ -132,6 +131,9 @@ namespace Lagerverwaltung.Views
 
                 DatabaseHelper.ExecuteNonQuery(sql);
                 LadeBestellungen();
+                string logging = DatabaseHelper.sqlLogging + $@" 'Info',
+                     'Bestellungen gespeichert {dpBestelldatum.SelectedDate:yyyy-MM-dd} , {txtBestellmenge.Text}, {typ}, {wert}, {txtBezeichnung.Text}, {preisText}, {txtLieferant.Text}, {txtBestellnummer.Text}')"; ; 
+                DatabaseHelper.ExecuteNonQuery(logging);
                 MessageBox.Show("Bestellung gespeichert.");
                 EingabeLeeren();
             }
@@ -143,6 +145,7 @@ namespace Lagerverwaltung.Views
         }
         private void EingabeLeeren()
         {
+            zurücksetzen = true;
             txtBestellmenge.Text = "";
             cbWert.SelectedItem = null;
             cbWert.Text = "";
@@ -156,7 +159,7 @@ namespace Lagerverwaltung.Views
             cbTyp.SelectedItem = null;
             cbTyp.Text = "";
             dpBestelldatum.Focus();
-
+            zurücksetzen = false;
         }
     }
 }

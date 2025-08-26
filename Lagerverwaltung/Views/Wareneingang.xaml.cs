@@ -116,6 +116,8 @@ namespace Lagerverwaltung.Views
                         new SqlParameter("@Menge", wareneingang.Bestellmenge),
                         new SqlParameter("@Preis", einzelpreis),
                         new SqlParameter("@Datum", DateTime.Now));
+                    string logging = DatabaseHelper.sqlLogging + $@"'Info', 'Neuen Typ {wareneingang.Typ} und neue Teilenummer {teilenummer} angelegt')"; ;
+                    DatabaseHelper.ExecuteNonQuery(logging);
                 }
                 else
                 {
@@ -127,6 +129,21 @@ namespace Lagerverwaltung.Views
 
                     if (wertCount > 0)
                     {
+                        string checkSql4 = "  Select Teilenummer from Lager where Typ = @Typ and Wert = @Wert";
+                        string teilenummerAlt = DatabaseHelper.ExecuteScalar<string>(checkSql4,
+                        new SqlParameter("@Typ", wareneingang.Typ),
+                        new SqlParameter("@Wert", wareneingang.Wert));
+
+                        decimal einzelpreis = wareneingang.Preis / wareneingang.Bestellmenge;
+                        string checkSql3 = "  Select Einzelpreis from Lager where Typ = @Typ and Wert = @Wert";
+
+                        decimal alterpreis = Convert.ToDecimal(DatabaseHelper.ExecuteScalar<int>(checkSql3,
+                        new SqlParameter("@Typ", wareneingang.Typ),
+                        new SqlParameter("@Wert", wareneingang.Wert)));
+
+
+                        if (alterpreis > einzelpreis)
+                        {
                         // 3a. Wenn Typ + Wert vorhanden → Menge addieren
                         string sqlUpdate = @"UPDATE Lager 
                                         SET Menge = Menge + @Menge 
@@ -135,9 +152,29 @@ namespace Lagerverwaltung.Views
                             new SqlParameter("@Menge", wareneingang.Bestellmenge),
                             new SqlParameter("@Typ", wareneingang.Typ),
                             new SqlParameter("@Wert", wareneingang.Wert));
+
+                        string logging = DatabaseHelper.sqlLogging + $@"'Info', 'Artikel {teilenummerAlt} vorhanden, Menge {wareneingang.Bestellmenge} hinzugefügt')"; ;
+                        DatabaseHelper.ExecuteNonQuery(logging);
+                        }
+                        else
+                        {
+                            // 3b. Wenn Typ + Wert vorhanden, Neuer Preis höher als alter Preis  → Menge addieren, Preis ändern
+                            string sqlUpdate = @"UPDATE Lager 
+                                        SET Menge = Menge + @Menge , Einzelpreis = @Einzelpreis
+                                        WHERE Typ = @Typ AND Wert = @Wert";
+                            DatabaseHelper.ExecuteNonQuery(sqlUpdate,
+                                new SqlParameter("@Menge", wareneingang.Bestellmenge),
+                                new SqlParameter("@Typ", wareneingang.Typ),
+                                new SqlParameter("@Wert", wareneingang.Wert),
+                                new SqlParameter("@Einzelpreis", einzelpreis));
+
+                            string logging = DatabaseHelper.sqlLogging + $@"'Info', 'Artikel {teilenummerAlt} vorhanden, Menge {wareneingang.Bestellmenge}  hinzugefügt, Preis angepasst {einzelpreis}')"; ;
+                            DatabaseHelper.ExecuteNonQuery(logging);
+                        }
                     }
+                    else
                     {
-                        // 3b. Wenn Typ da, aber Wert nicht → neuen Artikel anlegen
+                        // 3c. Wenn Typ da, aber Wert nicht → neuen Artikel anlegen
                         // 1. Präfix der Teilenummer holen (z.B. "E021")
                         //   Angenommen: Du hast mindestens eine vorhandene Teilenummer in Lager für diesen Typ
                         string prefix = DatabaseHelper.ExecuteScalar<string>(
@@ -169,6 +206,8 @@ namespace Lagerverwaltung.Views
                             new SqlParameter("@Menge", wareneingang.Bestellmenge),
                             new SqlParameter("@Preis", wareneingang.Preis),
                             new SqlParameter("@Datum", DateTime.Now));
+                        string logging = DatabaseHelper.sqlLogging + $@"'Info', 'Typ {wareneingang.Typ} vorhanden neue Teilenummer {neueTeilenummer} angelegt')"; ;
+                        DatabaseHelper.ExecuteNonQuery(logging);
                     }
 
                 }
@@ -178,10 +217,18 @@ namespace Lagerverwaltung.Views
                 string sqlUpdateStatus = "UPDATE Wareneingang SET Status = 'gebucht' WHERE lfd_Nr = @Id";
                 DatabaseHelper.ExecuteNonQuery(sqlUpdateStatus,
                     new SqlParameter("@Id", wareneingang.lfd_Nr));
-
-
-
+                string sqlUpdateEingang = "Delete From Bestellung WHERE Bestellnummer = @Bestellnummer AND Bestelldatum = @Bestelldatum AND Bestellmenge = @Bestellmenge AND Typ = @Typ AND Wert = @Wert AND Bezeichnung = @Bezeichnung ";
+                DatabaseHelper.ExecuteNonQuery(sqlUpdateEingang,
+                 new SqlParameter("@Bestellnummer", wareneingang.Bestellnummer),
+                 new SqlParameter("@Bestelldatum", wareneingang.Bestelldatum),
+                 new SqlParameter("@Bestellmenge", wareneingang.Bestellmenge),
+                 new SqlParameter("@Typ", wareneingang.Typ),
+                 new SqlParameter("@Wert", wareneingang.Wert),
+                 new SqlParameter("@Bezeichnung", wareneingang.Bezeichnung));
+                string logging2 = DatabaseHelper.sqlLogging + $@"'Info', 'Position aus Bestellungen gelöscht')"; ;
+                DatabaseHelper.ExecuteNonQuery(logging2);
             }
+
             LadeWareneingang();
         }
         private void BtnUebernehmen_Click(object sender, RoutedEventArgs e)
@@ -219,12 +266,12 @@ namespace Lagerverwaltung.Views
 
                 DatabaseHelper.ExecuteNonQuery(updateStatusSql);
             }
-
+            string logging = DatabaseHelper.sqlLogging + $@"'Info', 'Ware ist eingegangen - Wareneingang gebucht')"; ;
+            DatabaseHelper.ExecuteNonQuery(logging);
             MessageBox.Show("Wareneingang erfolgreich übernommen.");
             LadeBestellungen();
             LadeWareneingang();
         }
-
         private void Close_Click(object sender, RoutedEventArgs e)
         {
             Close();
