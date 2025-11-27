@@ -87,6 +87,12 @@ namespace Lagerverwaltung.Views
             {
                 cbWert.Items.Add(row["Wert"].ToString());
             }
+            var dt2 = DatabaseHelper.ExecuteQuery("SELECT DISTINCT Wert FROM Bestellung WHERE Typ = @Typ AND Wert IS NOT NULL and Status = 'bestellt'",
+            new SqlParameter("@Typ", selectedTyp));
+            foreach (System.Data.DataRow row in dt2.Rows)
+            {
+                cbWert.Items.Add(row["Wert"].ToString());
+            }
 
 
         }
@@ -136,6 +142,7 @@ namespace Lagerverwaltung.Views
                 DatabaseHelper.ExecuteNonQuery(logging);
                 MessageBox.Show("Bestellung gespeichert.");
                 EingabeLeeren();
+                cbWert.Items.Add(wert);
             }
             catch (Exception ex)
             {

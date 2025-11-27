@@ -210,8 +210,10 @@ namespace Lagerverwaltung.Views
                                                 " + selectedItem.Einzelpreis.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + @",
                                               'gebucht')";
                     DatabaseHelper.ExecuteQuery(sqlAusgang);
-                }
+                string logging = DatabaseHelper.sqlLogging + $@"'Info', 'Artikel {selectedItem.Teilenummer.Replace("'", "''")} wurden {ausbuchMenge} Stck. ausgebucht')"; ;
+                DatabaseHelper.ExecuteNonQuery(logging);
                 MessageBox.Show("Ausgewählte Positionen wurden ausgebucht.");
+                }
                 Filter_SelectionChanged(null, null);
             }
         }
@@ -263,6 +265,9 @@ namespace Lagerverwaltung.Views
                         new SqlParameter("@Lagermenge_max", selectedItem.Lagermenge_max),
                         new SqlParameter("@Lagerplatz", selectedItem.Lagerplatz),
                         new SqlParameter("@Letzte_Aktualisierung", DateTime.Now));
+
+                    string logging = DatabaseHelper.sqlLogging + $@"'Info', 'Artikel {selectedItem.Teilenummer.Replace("'", "''")} wurden geändert')"; ;
+                    DatabaseHelper.ExecuteNonQuery(logging);
                 }
             }
         }       
