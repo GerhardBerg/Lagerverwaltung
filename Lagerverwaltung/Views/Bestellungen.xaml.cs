@@ -108,21 +108,13 @@ namespace Lagerverwaltung.Views
         {
             string typ = "";
             string wert = "";
-            //if (cbTyp.SelectedItem == null)
-            //{
-            //    string typNeu = cbTyp.Text;
-            //}
-            //else
-            //{
-            //    typ = cbTyp.SelectedItem?.ToString() ?? "";
-            //}
             try
             {
                 string preisText = txtPreis.Text.Replace(',', '.');
 
                 string sql = $@"
                     INSERT INTO Bestellung 
-                    (Bestelldatum, Bestellmenge, Typ, Wert, Bezeichnung, Preis, Lieferant, Bestellnummer,status)
+                    (Bestelldatum, Bestellmenge, Typ, Wert, Bezeichnung, Preis, Lieferant, Artikelnummer,Bestellnummer,status)
                     VALUES
                     ('{dpBestelldatum.SelectedDate:yyyy-MM-dd}',
                      {int.Parse(txtBestellmenge.Text)},
@@ -130,15 +122,15 @@ namespace Lagerverwaltung.Views
                      '{wert = cbWert.SelectedItem?.ToString() ?? cbWert.Text}',
                      '{txtBezeichnung.Text}',
                      '{preisText}',
-                     
                      '{txtLieferant.Text}',
+                     '{txtArtikelnummer.Text}',
                      '{txtBestellnummer.Text}',
                      'bestellt')";
 
                 DatabaseHelper.ExecuteNonQuery(sql);
                 LadeBestellungen();
                 string logging = DatabaseHelper.sqlLogging + $@" 'Info',
-                     'Bestellungen gespeichert {dpBestelldatum.SelectedDate:yyyy-MM-dd} , {txtBestellmenge.Text}, {typ}, {wert}, {txtBezeichnung.Text}, {preisText}, {txtLieferant.Text}, {txtBestellnummer.Text}')"; ; 
+                     'Bestellungen gespeichert {dpBestelldatum.SelectedDate:yyyy-MM-dd} , {txtBestellmenge.Text}, {typ}, {wert}, {txtBezeichnung.Text}, {preisText}, {txtLieferant.Text}, {txtBestellnummer.Text}')"; ;
                 DatabaseHelper.ExecuteNonQuery(logging);
                 MessageBox.Show("Bestellung gespeichert.");
                 EingabeLeeren();
@@ -159,6 +151,7 @@ namespace Lagerverwaltung.Views
             txtBezeichnung.Text = "";
             txtPreis.Text = "";
             txtLieferant.Text = "";
+            txtArtikelnummer.Text = "";
             txtBestellnummer.Text = "";
             dpBestelldatum.SelectedDate = null;
             cbTyp.SelectedIndex = -1;

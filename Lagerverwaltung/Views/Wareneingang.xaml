@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:Lagerverwaltung.Views"
         mc:Ignorable="d"
-        Title="Wareneingang" Height="450" Width="900">
+        Title="Wareneingang" Height="450" Width="1200">
     <Grid Margin="10">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -39,6 +39,7 @@
                 <DataGridTextColumn Header="Bezeichnung" Binding="{Binding Bezeichnung}" IsReadOnly="True" Width="*" />
                 <DataGridTextColumn Header="Preis" Binding="{Binding Preis}" IsReadOnly="True" Width="Auto" />
                 <DataGridTextColumn Header="Lieferant" Binding="{Binding Lieferant}" IsReadOnly="True" Width="Auto" />
+                <DataGridTextColumn Header="Artikelnummer" Binding="{Binding Artikelnummer}" IsReadOnly="True" Width="Auto" />
                 <DataGridTextColumn Header="Bestellnummer" Binding="{Binding Bestellnummer}" IsReadOnly="True" Width="Auto" />
                 <DataGridTextColumn Header="Status" Binding="{Binding Status}" IsReadOnly="True" Width="Auto" />
                 <DataGridTemplateColumn Header="Lieferdatum" Width="150">
@@ -73,6 +74,7 @@
                 <DataGridTextColumn Header="Bezeichnung" Binding="{Binding Bezeichnung}" IsReadOnly="True" Width="*" />
                 <DataGridTextColumn Header="Preis" Binding="{Binding Preis}" IsReadOnly="True" Width="Auto" />
                 <DataGridTextColumn Header="Lieferant" Binding="{Binding Lieferant}" IsReadOnly="True" Width="Auto" />
+                <DataGridTextColumn Header="Artikelnummer" Binding="{Binding Artikelnummer}" IsReadOnly="True" Width="Auto" />
                 <DataGridTextColumn Header="Bestellnummer" Binding="{Binding Bestellnummer}" IsReadOnly="True" Width="Auto" />
                 <DataGridTextColumn Header="Status2" Binding="{Binding Status}" IsReadOnly="True" Width="Auto" />
                 <DataGridTemplateColumn Header="Lieferdatum" Width="150">

@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:Lagerverwaltung.Views"
         mc:Ignorable="d"
-        Title="Bestellungen erfassen" Height="450" Width="1200">
+        Title="Bestellungen erfassen" Height="600" Width="1600">
     <Grid Margin="10">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -53,7 +53,10 @@
                 <TextBlock Text="Lieferant:" Width="120"/>
                 <TextBox Name="txtLieferant" Width="200"/>
             </StackPanel>
-
+            <StackPanel Orientation="Horizontal" Margin="0,5">
+                <TextBlock Text="Artikelnummer:" Width="120"/>
+                <TextBox Name="txtArtikelnummer" Width="200"/>
+            </StackPanel>
             <StackPanel Orientation="Horizontal" Margin="0,5">
                 <TextBlock Text="Bestellnummer:" Width="120"/>
                 <TextBox Name="txtBestellnummer" Width="200"/>

@@ -47,6 +47,7 @@ namespace Lagerverwaltung.Views
                                 Bezeichnung = row["Bezeichnung"].ToString(),
                                 Preis = Convert.ToDecimal(row["Preis"]),
                                 Lieferant = row["Lieferant"].ToString(),
+                                Artikelnummer = row["Artikelnummer"].ToString(),
                                 Bestellnummer = row["Bestellnummer"].ToString(),
                                 Status = row["Status"].ToString(),
                                 IsSelected = false
@@ -68,6 +69,7 @@ namespace Lagerverwaltung.Views
                                 Bezeichnung = row["Bezeichnung"].ToString(),
                                 Preis = Convert.ToDecimal(row["Preis"]),
                                 Lieferant = row["Lieferant"].ToString(),
+                                Artikelnummer = row["Artikelnummer"].ToString(),
                                 Bestellnummer = row["Bestellnummer"].ToString(),
                                 Status = row["Status"].ToString(),
                                 Lieferdatum = row["Lieferdatum"] as DateTime?,
@@ -254,11 +256,11 @@ namespace Lagerverwaltung.Views
 
                 string insertSql = $@"
     INSERT INTO Wareneingang 
-    ( Bestelldatum, Bestellmenge, Typ, Wert, Bezeichnung, Preis, Lieferant, Bestellnummer, Status, Lieferdatum)
+    ( Bestelldatum, Bestellmenge, Typ, Wert, Bezeichnung, Preis, Lieferant,Artikelnummer, Bestellnummer, Status, Lieferdatum)
     VALUES 
     ('{bestellung.Bestelldatum:yyyy-MM-dd}', {bestellung.Bestellmenge},
      '{bestellung.Typ}', '{bestellung.Wert}', '{bestellung.Bezeichnung}', {bestellung.Preis.ToString(System.Globalization.CultureInfo.InvariantCulture)}, 
-     '{bestellung.Lieferant}', '{bestellung.Bestellnummer}', 'nicht gebucht', '{bestellung.Lieferdatum:yyyy-MM-dd}')";
+     '{bestellung.Lieferant}','{bestellung.Artikelnummer}', '{bestellung.Bestellnummer}', 'nicht gebucht', '{bestellung.Lieferdatum:yyyy-MM-dd}')";
 
                 DatabaseHelper.ExecuteNonQuery(insertSql);
 
@@ -350,6 +352,7 @@ namespace Lagerverwaltung.Views
         public string Bezeichnung { get; set; }
         public decimal Preis { get; set; }
         public string Lieferant { get; set; }
+        public string Artikelnummer { get; set; }
         public string Bestellnummer { get; set; }
         public string Status { get; set; }
 

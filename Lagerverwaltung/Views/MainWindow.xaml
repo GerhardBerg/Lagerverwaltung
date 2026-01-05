@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:Lagerverwaltung"
         mc:Ignorable="d"
-        Title="Lagerverwaltung" Height="450" Width="800">
+        Title="Lagerverwaltung" Height="450" Width="1200">
     <DockPanel>
         <Menu DockPanel.Dock="Top">
             <MenuItem Header="_Bestellungen" Click="Bestellungen_Click" />
