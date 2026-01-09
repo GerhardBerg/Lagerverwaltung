@@ -26,7 +26,7 @@ namespace Lagerverwaltung.Views
 
             // Werte laden
             var dtWert = DatabaseHelper.ExecuteQuery(
-                "SELECT DISTINCT Wert FROM Lager WHERE Typ = @Typ",
+                $"SELECT DISTINCT Wert FROM {Lagerverwaltung.SQLLager} WHERE Typ = @Typ",
                 new SqlParameter("@Typ", selectedTyp));
 
             var wertList = dtWert.AsEnumerable()
@@ -51,7 +51,7 @@ namespace Lagerverwaltung.Views
 
             // Werte laden
             var dtWert = DatabaseHelper.ExecuteQuery(
-                "SELECT DISTINCT Bezeichnung FROM Lager WHERE Typ = @Typ and Wert = @Wert",
+                $"SELECT DISTINCT Bezeichnung FROM {Lagerverwaltung.SQLLager} WHERE Typ = @Typ and Wert = @Wert",
                 new SqlParameter("@Wert", selectedTyp),
                 new SqlParameter("@Typ", cmbTypFilter.SelectedItem));
 
@@ -64,7 +64,7 @@ namespace Lagerverwaltung.Views
         }
         private void LoadLager()
         {
-            string query = "SELECT * FROM Lager WHERE 1=1";
+            string query = $"SELECT * FROM {Lagerverwaltung.SQLLager} WHERE 1=1";
             var parameters = new List<SqlParameter>();
 
             if (cmbTypFilter.SelectedItem != null && cmbTypFilter.SelectedItem.ToString() != "Alle")
@@ -142,7 +142,7 @@ namespace Lagerverwaltung.Views
         }
         private void LoadLagerGrid()
         {
-            DataTable dt = DatabaseHelper.ExecuteQuery("SELECT * FROM Lager");
+            DataTable dt = DatabaseHelper.ExecuteQuery($"SELECT * FROM {Lagerverwaltung.SQLLager}");
             lagerListe = dt.AsEnumerable().Select(r => new LagerItem
             {
                 IsSelected = false,
@@ -192,13 +192,13 @@ namespace Lagerverwaltung.Views
 
                     // Lager aktualisieren
                     int neueMenge = selectedItem.Menge - ausbuchMenge;
-                    string sqlLager = @"UPDATE Lager 
+                    string sqlLager = $@"UPDATE {Lagerverwaltung.SQLLager} 
                                     SET Menge = " + neueMenge + @", letzte_Aktualisierung = '" + DateTime.Now.ToString("yyyy-MM-dd") + @"'
                                     WHERE Teilenummer = '" + selectedItem.Teilenummer.Replace("'", "''") + "'";
                     DatabaseHelper.ExecuteQuery(sqlLager);
 
                     // Warenausgang eintragen
-                    string sqlAusgang = @"INSERT INTO Warenausgang (Buchungsdatum, Teilenummer, Menge, Typ, Wert, Bezeichnung, Projekt, Kunde, Einzelpreis, Status)
+                    string sqlAusgang = $@"INSERT INTO {Lagerverwaltung.SQLWarenausgang} (Buchungsdatum, Teilenummer, Menge, Typ, Wert, Bezeichnung, Projekt, Kunde, Einzelpreis, Status)
                                       VALUES ('" + DateTime.Now.ToString("yyyy-MM-dd") + @"',
                                               '" + selectedItem.Teilenummer.Replace("'", "''") + @"',
                                               " + ausbuchMenge + @",
@@ -240,8 +240,8 @@ namespace Lagerverwaltung.Views
                     dgLager.Items.Refresh();
 
                     // Optional: Änderungen direkt in der Datenbank speichern
-                    string updateQuery = @"
-                    UPDATE Lager SET
+                    string updateQuery = $@"
+                    UPDATE {Lagerverwaltung.SQLLager} SET
                         Teilenummer = @Teilenummer,
                         Typ = @Typ,
                         Wert = @Wert,

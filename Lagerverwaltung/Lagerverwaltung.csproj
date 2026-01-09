@@ -100,6 +100,9 @@
     <Compile Include="Views\TeilenummerDialog.xaml.cs">
       <DependentUpon>TeilenummerDialog.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Views\Teilenummern.xaml.cs">
+      <DependentUpon>Teilenummern.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Views\Warenausgang.xaml.cs">
       <DependentUpon>Warenausgang.xaml</DependentUpon>
     </Compile>
@@ -137,6 +140,10 @@
       <SubType>Code</SubType>
     </Compile>
     <Page Include="Views\TeilenummerDialog.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\Teilenummern.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>

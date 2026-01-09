@@ -4,18 +4,8 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
 using System.Data.SqlClient;
-using System.Diagnostics;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Shapes;
 
 namespace Lagerverwaltung.Views
 {
@@ -35,7 +25,7 @@ namespace Lagerverwaltung.Views
 
         private void LadeBestellungen()
         {
-            DataTable dt = DatabaseHelper.ExecuteQuery("SELECT * FROM bestellung WHERE Status = 'bestellt'");
+            DataTable dt = DatabaseHelper.ExecuteQuery($"SELECT * FROM {Lagerverwaltung.SQLBestellung} WHERE Status = 'bestellt'");
             bestellungen = (from System.Data.DataRow row in dt.Rows
                             select new BestellungViewModel
                             {
@@ -57,7 +47,7 @@ namespace Lagerverwaltung.Views
         }
         private void LadeWareneingang()
         {
-            DataTable dt2 = DatabaseHelper.ExecuteQuery("SELECT * FROM Wareneingang WHERE Status = 'nicht gebucht'");
+            DataTable dt2 = DatabaseHelper.ExecuteQuery($"SELECT * FROM {Lagerverwaltung.SQLWareneingang} WHERE Status = 'nicht gebucht'");
             wareneingang = (from System.Data.DataRow row in dt2.Rows
                             select new BestellungViewModel
                             {
@@ -92,7 +82,7 @@ namespace Lagerverwaltung.Views
             {
                 //als erstes schauen ob es den Typ schon gibt, wenn nicht Eingabefenster von Teiletypnummer (E,010=Widerstand,001=erster Typ wird automatisch vergeben)
                 // 1. Prüfen, ob Artikel (Typ+Wert) schon im Lager existiert
-                string checkSql = "SELECT COUNT(*) FROM Lager WHERE Typ = @Typ";
+                string checkSql = $"SELECT COUNT(*) FROM {Lagerverwaltung.SQLLager} WHERE Typ = @Typ";
                 int vorhandene = DatabaseHelper.ExecuteScalar<int>(
                     checkSql,
                     new SqlParameter("@Typ", wareneingang.Typ)
@@ -101,14 +91,17 @@ namespace Lagerverwaltung.Views
                 if (vorhandene == 0)
                 {
                     // 2. Benutzer nach Teilenummer fragen
-                    var dialog = new TeileNummerDialog(); // eigenes kleines WPF-Fenster
-                    if (dialog.ShowDialog() == true)
+                    //var dialog = new TeileNummerDialog(); // eigenes kleines WPF-Fenster
+
+                    var dialog2 = new Teilenummern();
+                    dialog2.txtTyp.Text = wareneingang.Typ;
+                    if (dialog2.ShowDialog() == true)
                     {
-                        teilenummer = dialog.Teilenummer + "001";
+                        teilenummer = dialog2.Teilenummer + "001";
                     }
                     decimal einzelpreis = wareneingang.Preis / wareneingang.Bestellmenge;
 
-                    string sqlInsert = @"INSERT INTO Lager (Teilenummer,Typ, Wert, Menge, Bezeichnung, Einzelpreis, letzte_Aktualisierung) 
+                    string sqlInsert = $@"INSERT INTO {Lagerverwaltung.SQLLager} (Teilenummer,Typ, Wert, Menge, Bezeichnung, Einzelpreis, letzte_Aktualisierung) 
                                      VALUES (@Teilenummer, @Typ, @Wert,  @Menge, @Bezeichnung, @Preis, @Datum)";
                     DatabaseHelper.ExecuteNonQuery(sqlInsert,
                         new SqlParameter("@Teilenummer", teilenummer),
@@ -124,20 +117,20 @@ namespace Lagerverwaltung.Views
                 else
                 {
                     //Typ ist vorhanden
-                    string checkSql2 = "SELECT COUNT(*) FROM Lager WHERE Typ = @Typ AND Wert = @Wert";
+                    string checkSql2 = $"SELECT COUNT(*) FROM {Lagerverwaltung.SQLLager} WHERE Typ = @Typ AND Wert = @Wert";
                     wertCount = Convert.ToInt32(DatabaseHelper.ExecuteScalar<int>(checkSql2,
                         new SqlParameter("@Typ", wareneingang.Typ),
                         new SqlParameter("@Wert", wareneingang.Wert)));
 
                     if (wertCount > 0)
                     {
-                        string checkSql4 = "  Select Teilenummer from Lager where Typ = @Typ and Wert = @Wert";
+                        string checkSql4 = $"Select Teilenummer from {Lagerverwaltung.SQLLager} where Typ = @Typ and Wert = @Wert";
                         string teilenummerAlt = DatabaseHelper.ExecuteScalar<string>(checkSql4,
                         new SqlParameter("@Typ", wareneingang.Typ),
                         new SqlParameter("@Wert", wareneingang.Wert));
 
                         decimal einzelpreis = wareneingang.Preis / wareneingang.Bestellmenge;
-                        string checkSql3 = "  Select Einzelpreis from Lager where Typ = @Typ and Wert = @Wert";
+                        string checkSql3 = $"Select Einzelpreis from {Lagerverwaltung.SQLLager} where Typ = @Typ and Wert = @Wert";
 
                         decimal alterpreis = DatabaseHelper.ExecuteScalar<decimal>(checkSql3,
                         new SqlParameter("@Typ", wareneingang.Typ),
@@ -146,23 +139,23 @@ namespace Lagerverwaltung.Views
 
                         if (alterpreis > einzelpreis)
                         {
-                        // 3a. Wenn Typ + Wert vorhanden → Menge addieren
-                        string sqlUpdate = @"UPDATE Lager 
+                            // 3a. Wenn Typ + Wert vorhanden → Menge addieren
+                            string sqlUpdate = $@"UPDATE {Lagerverwaltung.SQLLager} 
                                         SET Menge = Menge + @Menge, letzte_Aktualisierung = @Datum 
                                         WHERE Typ = @Typ AND Wert = @Wert";
-                        DatabaseHelper.ExecuteNonQuery(sqlUpdate,
-                            new SqlParameter("@Menge", wareneingang.Bestellmenge),
-                            new SqlParameter("@Typ", wareneingang.Typ),
-                            new SqlParameter("@Wert", wareneingang.Wert),
-                            new SqlParameter("@Datum", DateTime.Now));
+                            DatabaseHelper.ExecuteNonQuery(sqlUpdate,
+                                new SqlParameter("@Menge", wareneingang.Bestellmenge),
+                                new SqlParameter("@Typ", wareneingang.Typ),
+                                new SqlParameter("@Wert", wareneingang.Wert),
+                                new SqlParameter("@Datum", DateTime.Now));
 
-                        string logging = DatabaseHelper.sqlLogging + $@"'Info', 'Artikel {teilenummerAlt} vorhanden, Menge {wareneingang.Bestellmenge} hinzugefügt')"; ;
-                        DatabaseHelper.ExecuteNonQuery(logging);
+                            string logging = DatabaseHelper.sqlLogging + $@"'Info', 'Artikel {teilenummerAlt} vorhanden, Menge {wareneingang.Bestellmenge} hinzugefügt')"; ;
+                            DatabaseHelper.ExecuteNonQuery(logging);
                         }
                         else
                         {
                             // 3b. Wenn Typ + Wert vorhanden, Neuer Preis höher als alter Preis  → Menge addieren, Preis ändern
-                            string sqlUpdate = @"UPDATE Lager 
+                            string sqlUpdate = $@"UPDATE {Lagerverwaltung.SQLLager} 
                                         SET Menge = Menge + @Menge, Einzelpreis = @Einzelpreis, letzte_Aktualisierung = @Datum
                                         WHERE Typ = @Typ AND Wert = @Wert";
                             DatabaseHelper.ExecuteNonQuery(sqlUpdate,
@@ -183,14 +176,14 @@ namespace Lagerverwaltung.Views
                         //   Angenommen: Du hast mindestens eine vorhandene Teilenummer in Lager für diesen Typ
                         string prefix = DatabaseHelper.ExecuteScalar<string>(
                             "SELECT TOP 1 LEFT(Teilenummer, LEN(Teilenummer) - 3) " +
-                            "FROM Lager WHERE Typ = @Typ ORDER BY Teilenummer DESC",
+                            $"FROM {Lagerverwaltung.SQLLager} WHERE Typ = @Typ ORDER BY Teilenummer DESC",
                             new SqlParameter("@Typ", wareneingang.Typ)
                         );
 
                         // 2. Höchste Zahl am Ende holen
                         int maxNummer = DatabaseHelper.ExecuteScalar<int>(
                             "SELECT ISNULL(MAX(CAST(RIGHT(Teilenummer, 3) AS INT)), 0) " +
-                            "FROM Lager WHERE Typ = @Typ",
+                            $"FROM {Lagerverwaltung.SQLLager} WHERE Typ = @Typ",
                             new SqlParameter("@Typ", wareneingang.Typ)
                         );
 
@@ -201,7 +194,7 @@ namespace Lagerverwaltung.Views
                         string neueTeilenummer = prefix + neueNummer.ToString("D3");
                         decimal einzelpreis = wareneingang.Preis / wareneingang.Bestellmenge;
 
-                        string sqlInsert = @"INSERT INTO Lager (Teilenummer,Typ, Wert, Menge, Bezeichnung, Einzelpreis, letzte_Aktualisierung) 
+                        string sqlInsert = $@"INSERT INTO {Lagerverwaltung.SQLLager} (Teilenummer,Typ, Wert, Menge, Bezeichnung, Einzelpreis, letzte_Aktualisierung) 
                                      VALUES (@Teilenummer, @Typ, @Wert,  @Menge, @Bezeichnung, @Einzelpreis, @Datum)";
                         DatabaseHelper.ExecuteNonQuery(sqlInsert,
                             new SqlParameter("@Teilenummer", neueTeilenummer),
@@ -219,7 +212,7 @@ namespace Lagerverwaltung.Views
 
 
                 // Zum Schluss: Status im Wareneingang auf "gebucht" setzen
-                string sqlUpdateStatus = "UPDATE Wareneingang SET Status = 'gebucht' WHERE lfd_Nr = @Id";
+                string sqlUpdateStatus = $"UPDATE {Lagerverwaltung.SQLWareneingang} SET Status = 'gebucht' WHERE lfd_Nr = @Id";
                 DatabaseHelper.ExecuteNonQuery(sqlUpdateStatus,
                     new SqlParameter("@Id", wareneingang.lfd_Nr));
                 //string sqlUpdateEingang = "Delete From Bestellung WHERE Bestellnummer = @Bestellnummer AND Bestelldatum = @Bestelldatum AND Bestellmenge = @Bestellmenge AND Typ = @Typ AND Wert = @Wert AND Bezeichnung = @Bezeichnung ";
@@ -255,24 +248,28 @@ namespace Lagerverwaltung.Views
                 }
 
                 string insertSql = $@"
-    INSERT INTO Wareneingang 
-    ( Bestelldatum, Bestellmenge, Typ, Wert, Bezeichnung, Preis, Lieferant,Artikelnummer, Bestellnummer, Status, Lieferdatum)
-    VALUES 
-    ('{bestellung.Bestelldatum:yyyy-MM-dd}', {bestellung.Bestellmenge},
-     '{bestellung.Typ}', '{bestellung.Wert}', '{bestellung.Bezeichnung}', {bestellung.Preis.ToString(System.Globalization.CultureInfo.InvariantCulture)}, 
-     '{bestellung.Lieferant}','{bestellung.Artikelnummer}', '{bestellung.Bestellnummer}', 'nicht gebucht', '{bestellung.Lieferdatum:yyyy-MM-dd}')";
+                    INSERT INTO {Lagerverwaltung.SQLWareneingang} 
+                    ( Bestelldatum, Bestellmenge, Typ, Wert, Bezeichnung, Preis, Lieferant,Artikelnummer, Bestellnummer, Status, Lieferdatum)
+                    VALUES 
+                    ('{bestellung.Bestelldatum:yyyy-MM-dd}', {bestellung.Bestellmenge},
+                    '{bestellung.Typ}', '{bestellung.Wert}', '{bestellung.Bezeichnung}', {bestellung.Preis.ToString(System.Globalization.CultureInfo.InvariantCulture)}, 
+                    '{bestellung.Lieferant}','{bestellung.Artikelnummer}', '{bestellung.Bestellnummer}', 'nicht gebucht', '{bestellung.Lieferdatum:yyyy-MM-dd}')";
 
                 DatabaseHelper.ExecuteNonQuery(insertSql);
 
                 string updateStatusSql = $@"
-        UPDATE bestellung 
-        SET Status = 'geliefert' 
-        WHERE lfd_Nr = {bestellung.lfd_Nr}";
+                    UPDATE {Lagerverwaltung.SQLBestellung} 
+                    SET Status = 'geliefert' 
+                     WHERE lfd_Nr = {bestellung.lfd_Nr}";
 
                 DatabaseHelper.ExecuteNonQuery(updateStatusSql);
+
+                string checkSql = $"SELECT MAX(lfd_Nr) FROM {Lagerverwaltung.SQLWareneingang} ";
+                int letzterEintrag = DatabaseHelper.ExecuteScalar<int>(checkSql);
+
+                string logging = DatabaseHelper.sqlLogging + $@"'Info', 'Ware lfd_Nr. {bestellung.lfd_Nr} ist eingegangen - Wareneingang lfd_Nr. {letzterEintrag} gebucht')"; ;
+                DatabaseHelper.ExecuteNonQuery(logging);
             }
-            string logging = DatabaseHelper.sqlLogging + $@"'Info', 'Ware ist eingegangen - Wareneingang gebucht')"; ;
-            DatabaseHelper.ExecuteNonQuery(logging);
             MessageBox.Show("Wareneingang erfolgreich übernommen.");
             LadeBestellungen();
             LadeWareneingang();

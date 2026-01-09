@@ -6,12 +6,13 @@ using System.Data.SqlClient;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Lagerverwaltung.Views;
 
 namespace Lagerverwaltung.Data
 {
     public static class DatabaseHelper
     {
-        public static string sqlLogging = $@"INSERT INTO Logging (Logzeit, Typ, Vorgang) VALUES ('{DateTime.Now:dd.MM.yyyy HH:mm}',";
+        public static string sqlLogging = $@"INSERT INTO {Lagerverwaltung.Views.Lagerverwaltung.SQLLogging} (Logzeit, Typ, Vorgang) VALUES ('{DateTime.Now:dd.MM.yyyy HH:mm}',";
         // Verbindung zu deiner SQL Express DB
         private static string connectionString =
             @"Server=LAPTOP-KELLER\SQLEXPRESS;Database=Lagerverwaltung;User Id=sa;Password=Jasmin02#1;";

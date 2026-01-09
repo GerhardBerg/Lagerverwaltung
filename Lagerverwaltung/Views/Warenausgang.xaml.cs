@@ -28,7 +28,7 @@ namespace Lagerverwaltung.Views
         private void LoadFilters()
         {
             // Projekt-Liste
-            var dtProjekt = DatabaseHelper.ExecuteQuery("SELECT DISTINCT Projekt FROM Warenausgang");
+            var dtProjekt = DatabaseHelper.ExecuteQuery($"SELECT DISTINCT Projekt FROM {Lagerverwaltung.SQLWarenausgang}");
             cmbProjektFilter.Items.Clear();
             cmbProjektFilter.Items.Add("Alle");
             foreach (DataRow r in dtProjekt.Rows)
@@ -36,7 +36,7 @@ namespace Lagerverwaltung.Views
             cmbProjektFilter.SelectedIndex = 0;
 
             // Kunde-Liste
-            var dtKunde = DatabaseHelper.ExecuteQuery("SELECT DISTINCT Kunde FROM Warenausgang");
+            var dtKunde = DatabaseHelper.ExecuteQuery($"SELECT DISTINCT Kunde FROM {Lagerverwaltung.SQLWarenausgang}");
             cmbKundeFilter.Items.Clear();
             cmbKundeFilter.Items.Add("Alle");
             foreach (DataRow r in dtKunde.Rows)
@@ -45,7 +45,7 @@ namespace Lagerverwaltung.Views
         }
         private void LoadWarenausgang()
         {
-            string query = "SELECT lfd_Nr, Buchungsdatum, Teilenummer, Menge, Typ, Wert, Bezeichnung, Projekt, Kunde, Einzelpreis, Status FROM Warenausgang WHERE 1=1";
+            string query = $"SELECT lfd_Nr, Buchungsdatum, Teilenummer, Menge, Typ, Wert, Bezeichnung, Projekt, Kunde, Einzelpreis, Status FROM {Lagerverwaltung.SQLWarenausgang} WHERE 1=1";
             var parameters = new List<SqlParameter>();
 
             if (cmbProjektFilter.SelectedItem != null && cmbProjektFilter.SelectedItem.ToString() != "Alle")

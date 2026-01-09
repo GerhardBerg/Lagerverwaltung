@@ -9,6 +9,7 @@ namespace Lagerverwaltung.Views
     /// <summary>
     /// Interaktionslogik für Bestellungen.xaml
     /// </summary>
+
     public partial class Bestellungen : Window
     {
         bool aktualisiert = false;
@@ -21,7 +22,7 @@ namespace Lagerverwaltung.Views
         }
         private void LoadFilterLists()
         {
-            var dt1 = DatabaseHelper.ExecuteQuery("SELECT DISTINCT Typ FROM Lager WHERE Typ IS NOT NULL");
+            var dt1 = DatabaseHelper.ExecuteQuery($"SELECT DISTINCT Typ FROM {Lagerverwaltung.SQLLager} WHERE Typ IS NOT NULL");
             cbTyp.Items.Clear();
 
             foreach (System.Data.DataRow row in dt1.Rows)
@@ -29,7 +30,7 @@ namespace Lagerverwaltung.Views
                 cbTyp.Items.Add(row["Typ"].ToString());
             }
 
-            var dt2 = DatabaseHelper.ExecuteQuery("SELECT DISTINCT Wert FROM Lager WHERE Wert IS NOT NULL");
+            var dt2 = DatabaseHelper.ExecuteQuery($"SELECT DISTINCT Wert FROM {Lagerverwaltung.SQLLager} WHERE Wert IS NOT NULL");
             foreach (System.Data.DataRow row in dt2.Rows)
             {
                 cbWert.Items.Add(row["Wert"].ToString());
@@ -62,7 +63,7 @@ namespace Lagerverwaltung.Views
         }
         private void LadeTypen(string selectedTyp)
         {
-            var dt = DatabaseHelper.ExecuteQuery("SELECT DISTINCT Typ FROM Lager WHERE Wert = @Wert AND Typ IS NOT NULL",
+            var dt = DatabaseHelper.ExecuteQuery($"SELECT DISTINCT Typ FROM {Lagerverwaltung.SQLLager} WHERE Wert = @Wert AND Typ IS NOT NULL",
                 new SqlParameter("@Wert", selectedTyp));
             cbTyp.Items.Clear();
 
@@ -78,7 +79,7 @@ namespace Lagerverwaltung.Views
         }
         private void LadeWerte(string selectedTyp)
         {
-            var dt = DatabaseHelper.ExecuteQuery("SELECT DISTINCT Wert FROM Lager WHERE Typ = @Typ AND Wert IS NOT NULL",
+            var dt = DatabaseHelper.ExecuteQuery($"SELECT DISTINCT Wert FROM {Lagerverwaltung.SQLLager} WHERE Typ = @Typ AND Wert IS NOT NULL",
                 new SqlParameter("@Typ", selectedTyp));
             //var dt = DatabaseHelper.ExecuteQuery("SELECT DISTINCT Wert FROM Lager WHERE Wert IS NOT NULL");
             cbWert.Items.Clear();
@@ -87,7 +88,7 @@ namespace Lagerverwaltung.Views
             {
                 cbWert.Items.Add(row["Wert"].ToString());
             }
-            var dt2 = DatabaseHelper.ExecuteQuery("SELECT DISTINCT Wert FROM Bestellung WHERE Typ = @Typ AND Wert IS NOT NULL and Status = 'bestellt'",
+            var dt2 = DatabaseHelper.ExecuteQuery($"SELECT DISTINCT Wert FROM {Lagerverwaltung.SQLBestellung} WHERE Typ = @Typ AND Wert IS NOT NULL and Status = 'bestellt'",
             new SqlParameter("@Typ", selectedTyp));
             foreach (System.Data.DataRow row in dt2.Rows)
             {
@@ -98,7 +99,7 @@ namespace Lagerverwaltung.Views
         }
         private void LadeBestellungen()
         {
-            dgBestellungen.ItemsSource = DatabaseHelper.ExecuteQuery("SELECT * FROM Bestellung where Status='bestellt'").DefaultView;
+            dgBestellungen.ItemsSource = DatabaseHelper.ExecuteQuery($"SELECT * FROM {Lagerverwaltung.SQLBestellung} where Status='bestellt'").DefaultView;
         }
         private void Close_Click(object sender, RoutedEventArgs e)
         {
@@ -113,7 +114,7 @@ namespace Lagerverwaltung.Views
                 string preisText = txtPreis.Text.Replace(',', '.');
 
                 string sql = $@"
-                    INSERT INTO Bestellung 
+                    INSERT INTO {Lagerverwaltung.SQLBestellung} 
                     (Bestelldatum, Bestellmenge, Typ, Wert, Bezeichnung, Preis, Lieferant, Artikelnummer,Bestellnummer,status)
                     VALUES
                     ('{dpBestelldatum.SelectedDate:yyyy-MM-dd}',
@@ -130,7 +131,7 @@ namespace Lagerverwaltung.Views
                 DatabaseHelper.ExecuteNonQuery(sql);
                 LadeBestellungen();
                 string logging = DatabaseHelper.sqlLogging + $@" 'Info',
-                     'Bestellungen gespeichert {dpBestelldatum.SelectedDate:yyyy-MM-dd} , {txtBestellmenge.Text}, {typ}, {wert}, {txtBezeichnung.Text}, {preisText}, {txtLieferant.Text}, {txtBestellnummer.Text}')"; ;
+                     'Bestellungen gespeichert {dpBestelldatum.SelectedDate:yyyy-MM-dd} , {txtBestellmenge.Text}, {typ}, {wert}, {txtBezeichnung.Text}, {preisText}, {txtLieferant.Text},{txtArtikelnummer.Text}, {txtBestellnummer.Text}')"; ;
                 DatabaseHelper.ExecuteNonQuery(logging);
                 MessageBox.Show("Bestellung gespeichert.");
                 EingabeLeeren();

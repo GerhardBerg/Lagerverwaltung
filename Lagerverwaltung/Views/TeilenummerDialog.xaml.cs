@@ -25,9 +25,9 @@ namespace Lagerverwaltung.Views
 
         private void Ok_Click(object sender, RoutedEventArgs e)
         {
-            if (!string.IsNullOrWhiteSpace(txtTeilenummer.Text))
+            if (!string.IsNullOrWhiteSpace(txtTeilenummer_alt.Text))
             {
-                Teilenummer = txtTeilenummer.Text.Trim();
+                Teilenummer = txtTeilenummer_alt.Text.Trim();
                 DialogResult = true;
             }
             else

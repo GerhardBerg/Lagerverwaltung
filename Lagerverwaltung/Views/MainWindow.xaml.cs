@@ -1,24 +1,10 @@
-﻿using Lagerverwaltung.Views;
-using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.Linq;
+﻿using System.Deployment.Application;
 using System.Reflection;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
-using System.Deployment.Application;
 
 namespace Lagerverwaltung.Views
 {
+    
     public partial class MainWindow : Window
     {
         public MainWindow()
@@ -26,14 +12,29 @@ namespace Lagerverwaltung.Views
             InitializeComponent();
             var version = Assembly.GetExecutingAssembly().GetName().Version;
             var txtVersion = GetPublishVersion();
-            this.Title = $"Lagerverwaltung {txtVersion}";
+            this.Title = $"Lagerverwaltung {txtVersion}";          
         }
         public static string GetPublishVersion()
         {
+            Lagerverwaltung lagerverwaltung = new Lagerverwaltung();
             if (ApplicationDeployment.IsNetworkDeployed)
             {
+                Lagerverwaltung.SQLBestellung = "Bestellung";
+                Lagerverwaltung.SQLLager = "Lager";
+                Lagerverwaltung.SQLLogging = "Logging";
+                Lagerverwaltung.SQLWarenausgang = "Warenausgang";
+                Lagerverwaltung.SQLWareneingang = "Wareneingang";
+                Lagerverwaltung.SQLLagernummern = "Lagernummern";
+
+
                 return "V" + ApplicationDeployment.CurrentDeployment.CurrentVersion.ToString();
             }
+            Lagerverwaltung.SQLBestellung = "Bestellung_Test";
+            Lagerverwaltung.SQLLager = "Lager_Test";
+            Lagerverwaltung.SQLLogging = "Logging_Test";
+            Lagerverwaltung.SQLWarenausgang = "Warenausgang_Test";
+            Lagerverwaltung.SQLWareneingang = "Wareneingang_Test";
+            Lagerverwaltung.SQLLagernummern = "Lagernummern_Test";
             return "Testmodus";
         }
 
@@ -56,5 +57,14 @@ namespace Lagerverwaltung.Views
         {
             new Warenausgang().ShowDialog();
         }
+    }
+    public class Lagerverwaltung
+    {
+        public static string SQLBestellung { get; set; }
+        public static string SQLLager { get; set; }
+        public static string SQLLogging { get; set; }
+        public static string SQLWarenausgang { get; set; }
+        public static string SQLWareneingang { get; set; }
+        public static string SQLLagernummern { get; set; }
     }
 }
