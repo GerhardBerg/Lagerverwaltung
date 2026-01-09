@@ -99,6 +99,11 @@ namespace Lagerverwaltung.Views
                     {
                         teilenummer = dialog2.Teilenummer + "001";
                     }
+                    if (teilenummer == null)
+                    {
+                        this.Close();
+                        return;
+                    }
                     decimal einzelpreis = wareneingang.Preis / wareneingang.Bestellmenge;
 
                     string sqlInsert = $@"INSERT INTO {Lagerverwaltung.SQLLager} (Teilenummer,Typ, Wert, Menge, Bezeichnung, Einzelpreis, letzte_Aktualisierung) 

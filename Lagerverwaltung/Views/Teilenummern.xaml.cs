@@ -1,4 +1,5 @@
 ﻿using Lagerverwaltung.Data;
+using System;
 using System.Collections.ObjectModel;
 using System.Data;
 using System.Data.SqlClient;
@@ -124,6 +125,9 @@ namespace Lagerverwaltung.Views
 
         private void BtnAbbruch_Click(object sender, RoutedEventArgs e)
         {
+            string logging = DatabaseHelper.sqlLogging + $@" 'Fehler',
+                     'Eingeben einer neuen Teilenummer wurde Abgebrochen')"; ;
+            DatabaseHelper.ExecuteNonQuery(logging);
             DialogResult = false;
         }
 

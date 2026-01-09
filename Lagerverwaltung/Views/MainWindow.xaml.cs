@@ -57,6 +57,23 @@ namespace Lagerverwaltung.Views
         {
             new Warenausgang().ShowDialog();
         }
+        private void Logging_Click(object sender, RoutedEventArgs e)
+        {   
+            new Logging().ShowDialog();
+        }
+        private void Kunden_Click(object sender, RoutedEventArgs e)
+        {
+        }
+        private void Rechnungen_Click(object sender, RoutedEventArgs e)
+        {
+        }
+        private void Artikelnummern_Click(object sender, RoutedEventArgs e)
+        {
+        }
+        private void Beenden_Click(object sender, RoutedEventArgs e)
+        {
+            Close();
+        }
     }
     public class Lagerverwaltung
     {

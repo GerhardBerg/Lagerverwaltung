@@ -27,7 +27,7 @@
     <MapFileExtensions>true</MapFileExtensions>
     <InstallUrl>\\NAS-Urban\Download\Rechnungsprogramm_BASIC_v35\publish\</InstallUrl>
     <UpdateUrl>\\NAS-Urban\Download\Rechnungsprogramm_BASIC_v35\publish\</UpdateUrl>
-    <ApplicationRevision>18</ApplicationRevision>
+    <ApplicationRevision>19</ApplicationRevision>
     <ApplicationVersion>1.0.0.%2a</ApplicationVersion>
     <UseApplicationTrust>false</UseApplicationTrust>
     <PublishWizardCompleted>true</PublishWizardCompleted>
@@ -97,6 +97,9 @@
     <Compile Include="Views\LagerEditWindow.xaml.cs">
       <DependentUpon>LagerEditWindow.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Views\Logging.xaml.cs">
+      <DependentUpon>Logging.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Views\TeilenummerDialog.xaml.cs">
       <DependentUpon>TeilenummerDialog.xaml</DependentUpon>
     </Compile>
@@ -121,6 +124,10 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Views\LagerEditWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\Logging.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>

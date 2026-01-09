@@ -133,7 +133,7 @@ namespace Lagerverwaltung.Views
             }
             LoadLager();
             aktualisiert = false;
-        }       
+        }
         public Lager()
         {
             InitializeComponent();
@@ -210,9 +210,9 @@ namespace Lagerverwaltung.Views
                                                 " + selectedItem.Einzelpreis.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + @",
                                               'gebucht')";
                     DatabaseHelper.ExecuteQuery(sqlAusgang);
-                string logging = DatabaseHelper.sqlLogging + $@"'Info', 'Artikel {selectedItem.Teilenummer.Replace("'", "''")} wurden {ausbuchMenge} Stck. ausgebucht')"; ;
-                DatabaseHelper.ExecuteNonQuery(logging);
-                MessageBox.Show("Ausgewählte Positionen wurden ausgebucht.");
+                    string logging = DatabaseHelper.sqlLogging + $@"'Info', 'Artikel {selectedItem.Teilenummer.Replace("'", "''")} wurden {ausbuchMenge} Stck. ausgebucht')"; ;
+                    DatabaseHelper.ExecuteNonQuery(logging);
+                    MessageBox.Show("Ausgewählte Positionen wurden ausgebucht.");
                 }
                 Filter_SelectionChanged(null, null);
             }
@@ -270,7 +270,7 @@ namespace Lagerverwaltung.Views
                     DatabaseHelper.ExecuteNonQuery(logging);
                 }
             }
-        }       
+        }
         private void BtnSchliessen_Click(object sender, RoutedEventArgs e)
         {
             this.Close();
