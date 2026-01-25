@@ -94,6 +94,9 @@
     <Compile Include="Views\Kunden.xaml.cs">
       <DependentUpon>Kunden.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Views\Kundenliste.xaml.cs">
+      <DependentUpon>Kundenliste.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Views\Lager.xaml.cs">
       <DependentUpon>Lager.xaml</DependentUpon>
     </Compile>
@@ -123,6 +126,10 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Views\Kunden.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\Kundenliste.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>

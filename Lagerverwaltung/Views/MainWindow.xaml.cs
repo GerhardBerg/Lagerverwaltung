@@ -1,10 +1,11 @@
-﻿using System.Deployment.Application;
+﻿using System;
+using System.Deployment.Application;
 using System.Reflection;
 using System.Windows;
 
 namespace Lagerverwaltung.Views
 {
-    
+
     public partial class MainWindow : Window
     {
         public MainWindow()
@@ -12,7 +13,7 @@ namespace Lagerverwaltung.Views
             InitializeComponent();
             var version = Assembly.GetExecutingAssembly().GetName().Version;
             var txtVersion = GetPublishVersion();
-            this.Title = $"Lagerverwaltung {txtVersion}";          
+            this.Title = $"Lagerverwaltung {txtVersion}";
         }
         public static string GetPublishVersion()
         {
@@ -62,7 +63,7 @@ namespace Lagerverwaltung.Views
             new Warenausgang().ShowDialog();
         }
         private void Logging_Click(object sender, RoutedEventArgs e)
-        {   
+        {
             new Logging().ShowDialog();
         }
         private void Kunden_Click(object sender, RoutedEventArgs e)
@@ -79,6 +80,95 @@ namespace Lagerverwaltung.Views
         {
             Close();
         }
+        private void KundenNeu_Click(object sender, RoutedEventArgs e)
+        {
+            var Kunden = new Kunden();
+            Kunden.btnSpeichern.Content = "speichern";
+            Lagerverwaltung.Modus = KundenModus.Neu;
+            Kunden.ShowDialog();
+        }
+
+        private void KundenAendern_Click(object sender, RoutedEventArgs e)
+        {
+            var Kunden = new Kunden();
+            //new Kundenliste().ShowDialog();
+            if (Lagerverwaltung.Modus == KundenModus.Abbruch)
+            {
+                Kunden.Close();
+                Lagerverwaltung.Modus = KundenModus.Undefiniert;
+            }
+            else
+            {
+                Kunden.btnSpeichern.Content = "ändern";
+                OpenKundenlisteAndFill(Kunden);
+                if (Lagerverwaltung.Modus != KundenModus.Abbruch)
+                {
+                    Kunden.ShowDialog();
+                }
+                else
+                {
+                    Lagerverwaltung.Modus = KundenModus.Undefiniert;
+                }
+            }
+        }
+        public void OpenKundenlisteAndFill(Kunden Kunde)
+        {
+            var dlg = new Kundenliste();
+            if (Lagerverwaltung.Modus != KundenModus.Abbruch)
+            {
+                if (dlg.ShowDialog() == true && dlg.SelectedCustomer != null)
+                {
+                    var row = dlg.SelectedCustomer;
+                    Kunde.tbKundennummer.Text = row["Kundennummer"]?.ToString(); ;
+                    Kunde.tbName.Text = row["Name"]?.ToString();
+                    Kunde.tbVornameFirma.Text = row["Vorname"]?.ToString();
+                    Kunde.cbAnrede.Text = row["Anrede"]?.ToString();
+                    Kunde.cbTitel.Text = row["Titel"]?.ToString();
+                    Kunde.tbStrasse.Text = row["Straße"]?.ToString();
+                    Kunde.tbHausnr.Text = row["Hausnummer"]?.ToString();
+                    Kunde.tbPlz.Text = row["PLZ"]?.ToString();
+                    Kunde.tbOrt.Text = row["Ort"]?.ToString();
+                    Kunde.tbAdresszusatz.Text = row["Adresszusatz"]?.ToString();
+                    Kunde.tbLand.Text = row["Land"]?.ToString();
+                    Kunde.tbBundesland.Text = row["Bundesland"]?.ToString();
+                    Kunde.tbLandkreis.Text = row["Landkreis"]?.ToString();
+                    Kunde.tbTel.Text = row["Telefon"]?.ToString();
+                    Kunde.tbMobil.Text = row["Mobil"]?.ToString();
+                    Kunde.tbEmail.Text = row["E-mail"]?.ToString();
+                    Kunde.tbGebDatum.Text = ((DateTime)row["Geburtsdatum"]).ToString("dd.MM.yyyy");
+                    Kunde.tbUstId.Text = row["Ust-Id"]?.ToString();
+                    Kunde.tbInfo1.Text = row["Info1"]?.ToString();
+                    Kunde.tbInfo2.Text = row["Info2"]?.ToString();
+                    Kunde.tbInfo3.Text = row["Info3"]?.ToString();
+                    Kunde.tbInfo4.Text = row["Info4"]?.ToString();
+                }
+            }
+        }
+        private void KundenLoeschen_Click(object sender, RoutedEventArgs e)
+        {
+            //TxtStatus.Text = "Kunden -> Löschen";
+            // Beispiel: Rückfrage
+            // if (MessageBox.Show("Wirklich löschen?", "Bestätigung",
+            //     MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes) { ... }
+        }
+
+        private void ArtikelNeu_Click(object sender, RoutedEventArgs e)
+        {
+
+        }
+        private void ArtikelAendern_Click(object sender, RoutedEventArgs e)
+        {
+
+        }
+        private void ArtikelLoeschen_Click(object sender, RoutedEventArgs e)
+        {
+
+        }
+
+        private void Info_Click(object sender, RoutedEventArgs e)
+        {
+            MessageBox.Show("Lagerverwaltung\nVersion 1.0", "Info", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
     }
     public class Lagerverwaltung
     {
@@ -90,5 +180,6 @@ namespace Lagerverwaltung.Views
         public static string SQLLagernummern { get; set; }
         public static string SQLKunden { get; set; }
         public static string SQLProjekte { get; set; }
+        public static KundenModus Modus { get; set; }
     }
 }

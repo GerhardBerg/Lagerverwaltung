@@ -30,6 +30,7 @@ namespace Lagerverwaltung.Views
                             select new BestellungViewModel
                             {
                                 lfd_Nr = Convert.ToInt32(row["lfd_Nr"]),
+                                //Bestelldatum = row["Bestelldatum"],
                                 Bestelldatum = Convert.ToDateTime(row["Bestelldatum"]),
                                 Bestellmenge = Convert.ToInt32(row["Bestellmenge"]),
                                 Typ = row["Typ"].ToString(),

@@ -217,15 +217,11 @@
                     </Grid>
                 </Grid>
             </Grid>
-
-            <!-- Button unten rechts -->
-            <Button Grid.Row="2"
-                Content="Speichern"
-                Width="110"
-                Height="30"
-                HorizontalAlignment="Right"
-                Margin="0,12,0,0"
-                Name="btnSpeichern"
-                Click="btnSpeichern_Click"/>
-        </Grid>
+        <!-- Button unten rechts -->
+        <StackPanel DockPanel.Dock="Bottom" Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+            <TextBox Name="tbKundennummer" Visibility="Hidden"/>
+            <Button Content="Speichern" Width="110" Height="30" HorizontalAlignment="Right" Margin="0,12,0,0" Name="btnSpeichern" Click="btnSpeichern_Click"/>
+            <Button Content="Abbruch" Width="110" Height="30" HorizontalAlignment="Right" Margin="0,12,0,0" Name="btnAbbruch" Click="btnAbbruch_Click"/>
+        </StackPanel>
+    </Grid>
     </Window>

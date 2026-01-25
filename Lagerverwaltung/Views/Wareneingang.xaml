@@ -32,7 +32,7 @@
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
                 <DataGridTextColumn Header="lfd_Nr" Binding="{Binding lfd_Nr}" IsReadOnly="True" Width="Auto" />
-                <DataGridTextColumn Header="Bestelldatum" Binding="{Binding Bestelldatum}" IsReadOnly="True" Width="Auto" />
+                <DataGridTextColumn Header="Bestelldatum" Binding="{Binding Bestelldatum, StringFormat={}{0:dd.MM.yyyy}}" IsReadOnly="True" Width="Auto" />
                 <DataGridTextColumn Header="Bestellmenge" Binding="{Binding Bestellmenge}" IsReadOnly="True" Width="Auto" />
                 <DataGridTextColumn Header="Typ" Binding="{Binding Typ}" IsReadOnly="True" Width="Auto" />
                 <DataGridTextColumn Header="Wert" Binding="{Binding Wert}" IsReadOnly="True" Width="Auto" />
@@ -67,7 +67,7 @@
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
                 <DataGridTextColumn Header="lfd_Nr" Binding="{Binding lfd_Nr}" IsReadOnly="True" Width="Auto"  />
-                <DataGridTextColumn Header="Bestelldatum" Binding="{Binding Bestelldatum}" IsReadOnly="True" Width="Auto" />
+                <DataGridTextColumn Header="Bestelldatum" Binding="{Binding Bestelldatum, StringFormat={}{0:dd.MM.yyyy}}" IsReadOnly="True" Width="Auto" />
                 <DataGridTextColumn Header="Bestellmenge" Binding="{Binding Bestellmenge}" IsReadOnly="True" Width="Auto" />
                 <DataGridTextColumn Header="Typ" Binding="{Binding Typ}" IsReadOnly="True" Width="Auto" />
                 <DataGridTextColumn Header="Wert" Binding="{Binding Wert}" IsReadOnly="True" Width="Auto" />

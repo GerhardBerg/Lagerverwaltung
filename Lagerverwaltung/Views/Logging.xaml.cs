@@ -3,8 +3,10 @@ using System;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Data;
+using System.Globalization;
 using System.Linq;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Media;
 
@@ -97,6 +99,28 @@ namespace Lagerverwaltung.Views
                 FilterTyp.Text = "Typ auswählen...";
                 FilterTyp.Foreground = Brushes.Gray;
             }
+        }
+        private void dgLogging_AutoGeneratingColumn(object sender, DataGridAutoGeneratingColumnEventArgs e)
+        {
+            // Prüfen ob Spalte ein DateTime ist
+            if (e.PropertyType == typeof(DateTime) || e.PropertyType == typeof(DateTime?))
+            {
+                if (e.Column is DataGridTextColumn textColumn)
+                {
+                    textColumn.Binding = new System.Windows.Data.Binding(e.PropertyName)
+                    {
+                        StringFormat = "dd.MM.yyyy hh:mm",
+                        ConverterCulture = CultureInfo.GetCultureInfo("de-DE")
+                    };
+                }
+            }
+
+            // OPTIONAL: Spaltenüberschrift schöner machen
+            if (e.PropertyName == "Bestelldatum")
+                e.Column.Header = "Datum";
+
+            if (e.PropertyName == "ErstelltAm")
+                e.Column.Header = "Erstellt";
         }
     }
     public class LogEintrag

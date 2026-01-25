@@ -1,6 +1,7 @@
 ﻿using Lagerverwaltung.Data;
 using System;
 using System.Data.SqlClient;
+using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -94,12 +95,32 @@ namespace Lagerverwaltung.Views
             {
                 cbWert.Items.Add(row["Wert"].ToString());
             }
-
-
         }
         private void LadeBestellungen()
         {
             dgBestellungen.ItemsSource = DatabaseHelper.ExecuteQuery($"SELECT * FROM {Lagerverwaltung.SQLBestellung} where Status='bestellt'").DefaultView;
+        }
+        private void dgBestellungen_AutoGeneratingColumn(object sender, DataGridAutoGeneratingColumnEventArgs e)
+        {
+            // Prüfen ob Spalte ein DateTime ist
+            if (e.PropertyType == typeof(DateTime) || e.PropertyType == typeof(DateTime?))
+            {
+                if (e.Column is DataGridTextColumn textColumn)
+                {
+                    textColumn.Binding = new System.Windows.Data.Binding(e.PropertyName)
+                    {
+                        StringFormat = "dd.MM.yyyy",
+                        ConverterCulture = CultureInfo.GetCultureInfo("de-DE")
+                    };
+                }
+            }
+
+            // OPTIONAL: Spaltenüberschrift schöner machen
+            if (e.PropertyName == "Bestelldatum")
+                e.Column.Header = "Datum";
+
+            if (e.PropertyName == "ErstelltAm")
+                e.Column.Header = "Erstellt";
         }
         private void Close_Click(object sender, RoutedEventArgs e)
         {

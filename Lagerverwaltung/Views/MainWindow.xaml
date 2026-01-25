@@ -12,7 +12,44 @@
             <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
         <!-- Linkes Menü -->
-        <Menu Grid.Column="0">
+        <DockPanel>
+            <!-- Menüleiste oben -->
+            <Menu DockPanel.Dock="Top">
+                <MenuItem Header="_Bestellungen" Click="Bestellungen_Click"></MenuItem>
+                <MenuItem Header="_Wareneingang" Click="Wareneingang_Click" />
+                <MenuItem Header="_Lager" Click="Lager_Click" />
+                <MenuItem Header="_Warenausgang" Click="Warenausgang_Click" />
+                <MenuItem Header="_Logging" Click="Logging_Click" IsEnabled="true"/>
+                <MenuItem Header="_Rechnungen" Click="Rechnungen_Click" IsEnabled="False"/>
+                <MenuItem Header="_Artikelnummern" Click="Artikelnummern_Click" IsEnabled="False"/>
+                <MenuItem Header="_Kunden">
+                <MenuItem Header="_Neu" Click="KundenNeu_Click"/>
+                <MenuItem Header="_Ändern" Click="KundenAendern_Click"/>
+                <Separator/>
+                <MenuItem Header="_Löschen" Click="KundenLoeschen_Click"/>
+                </MenuItem>
+
+                <MenuItem Header="_Artikel">
+                    <MenuItem Header="_Neu" Click="ArtikelNeu_Click"/>
+                    <MenuItem Header="_Ändern" Click="ArtikelAendern_Click"/>
+                    <MenuItem Header="_Löschen" Click="ArtikelLoeschen_Click"/>
+                </MenuItem>
+
+                <MenuItem Header="_Hilfe">
+                    <MenuItem Header="_Info" Click="Info_Click"/>
+                </MenuItem>
+            </Menu>
+
+            <!-- Inhalt -->
+            <!--<Grid>
+                <TextBlock x:Name="TxtStatus"
+                       Text="Bereit"
+                       FontSize="16"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"/>
+            </Grid>-->
+        </DockPanel>
+        <!--<Menu Grid.Column="0">
             <MenuItem Header="_Bestellungen" Click="Bestellungen_Click" />
             <MenuItem Header="_Wareneingang" Click="Wareneingang_Click" />
             <MenuItem Header="_Lager" Click="Lager_Click" />
@@ -21,7 +58,7 @@
             <MenuItem Header="_Kunden" Click="Kunden_Click" IsEnabled="true"/>
             <MenuItem Header="_Rechnungen" Click="Rechnungen_Click" IsEnabled="False"/>
             <MenuItem Header="_Artikelnummern" Click="Artikelnummern_Click" IsEnabled="False"/>
-        </Menu>
+        </Menu>-->
         <!-- Rechtes Menü -->
         <Menu Grid.Column="1" HorizontalAlignment="Right">
             <MenuItem Header="_Beenden" Click="Beenden_Click" />

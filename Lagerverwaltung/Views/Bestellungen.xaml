@@ -64,7 +64,7 @@
         </StackPanel>
 
         <!-- Tabelle mit allen Bestellungen -->
-        <DataGrid Name="dgBestellungen" Grid.Row="1" AutoGenerateColumns="True" CanUserAddRows="False"/>
+        <DataGrid Name="dgBestellungen" Grid.Row="1" AutoGenerateColumns="True" CanUserAddRows="False"  AutoGeneratingColumn="dgBestellungen_AutoGeneratingColumn"/>
 
         <!-- Buttons -->
         <StackPanel Orientation="Horizontal" Grid.Row="2" HorizontalAlignment="Right" Margin="0,10,0,0">
