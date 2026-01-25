@@ -1,4 +1,6 @@
-﻿using System;
+﻿using Lagerverwaltung.Data;
+using System;
+using System.Data.SqlClient;
 using System.Deployment.Application;
 using System.Reflection;
 using System.Windows;
@@ -66,10 +68,10 @@ namespace Lagerverwaltung.Views
         {
             new Logging().ShowDialog();
         }
-        private void Kunden_Click(object sender, RoutedEventArgs e)
-        {
-            new Kunden().ShowDialog();
-        }
+        //private void Kunden_Click(object sender, RoutedEventArgs e)
+        //{
+        //    new Kunden().ShowDialog();
+        //}
         private void Rechnungen_Click(object sender, RoutedEventArgs e)
         {
         }
@@ -82,6 +84,7 @@ namespace Lagerverwaltung.Views
         }
         private void KundenNeu_Click(object sender, RoutedEventArgs e)
         {
+            Lagerverwaltung.Modus = KundenModus.Neu;
             var Kunden = new Kunden();
             Kunden.btnSpeichern.Content = "speichern";
             Lagerverwaltung.Modus = KundenModus.Neu;
@@ -90,6 +93,7 @@ namespace Lagerverwaltung.Views
 
         private void KundenAendern_Click(object sender, RoutedEventArgs e)
         {
+            Lagerverwaltung.Modus = KundenModus.Aendern;
             var Kunden = new Kunden();
             //new Kundenliste().ShowDialog();
             if (Lagerverwaltung.Modus == KundenModus.Abbruch)
@@ -111,15 +115,25 @@ namespace Lagerverwaltung.Views
                 }
             }
         }
+        string kundennr = "";
         public void OpenKundenlisteAndFill(Kunden Kunde)
         {
             var dlg = new Kundenliste();
-            if (Lagerverwaltung.Modus != KundenModus.Abbruch)
+            if (Lagerverwaltung.Modus == KundenModus.Löschen)
+            {
+                dlg.btnAusfuehren.Content = "löschen";
+                if (dlg.ShowDialog() == true && dlg.SelectedCustomer != null)
+                {
+                    var row = dlg.SelectedCustomer;
+                    kundennr = row["Kundennummer"]?.ToString();
+                }
+            }
+            else if (Lagerverwaltung.Modus != KundenModus.Abbruch)
             {
                 if (dlg.ShowDialog() == true && dlg.SelectedCustomer != null)
                 {
                     var row = dlg.SelectedCustomer;
-                    Kunde.tbKundennummer.Text = row["Kundennummer"]?.ToString(); ;
+                    Kunde.tbKundennummer.Text = row["Kundennummer"]?.ToString();
                     Kunde.tbName.Text = row["Name"]?.ToString();
                     Kunde.tbVornameFirma.Text = row["Vorname"]?.ToString();
                     Kunde.cbAnrede.Text = row["Anrede"]?.ToString();
@@ -135,7 +149,14 @@ namespace Lagerverwaltung.Views
                     Kunde.tbTel.Text = row["Telefon"]?.ToString();
                     Kunde.tbMobil.Text = row["Mobil"]?.ToString();
                     Kunde.tbEmail.Text = row["E-mail"]?.ToString();
-                    Kunde.tbGebDatum.Text = ((DateTime)row["Geburtsdatum"]).ToString("dd.MM.yyyy");
+                    if (row["Geburtsdatum"] != DBNull.Value)
+                    {
+                        Kunde.tbGebDatum.Text = ((DateTime)row["Geburtsdatum"]).ToString("dd.MM.yyyy");
+                    }
+                    else
+                    {
+                        Kunde.tbGebDatum.Text = "";
+                    }
                     Kunde.tbUstId.Text = row["Ust-Id"]?.ToString();
                     Kunde.tbInfo1.Text = row["Info1"]?.ToString();
                     Kunde.tbInfo2.Text = row["Info2"]?.ToString();
@@ -146,10 +167,39 @@ namespace Lagerverwaltung.Views
         }
         private void KundenLoeschen_Click(object sender, RoutedEventArgs e)
         {
-            //TxtStatus.Text = "Kunden -> Löschen";
-            // Beispiel: Rückfrage
-            // if (MessageBox.Show("Wirklich löschen?", "Bestätigung",
-            //     MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes) { ... }
+            Lagerverwaltung.Modus = KundenModus.Löschen;
+            var Kunde = new Kunden();
+            var Kundenlist = new Kundenliste();
+            Kundenlist.btnAusfuehren.Content = "löschen";
+            //new Kundenliste().ShowDialog();
+            if (Lagerverwaltung.Modus == KundenModus.Abbruch)
+            {
+                Kundenlist.Close();
+                Lagerverwaltung.Modus = KundenModus.Undefiniert;
+            }
+            else
+            {
+                OpenKundenlisteAndFill(Kunde);
+                if (Lagerverwaltung.Modus != KundenModus.Abbruch)
+                {
+                    // Beispiel: Rückfrage
+                    if (MessageBox.Show("Wirklich löschen?", "Bestätigung",
+                         MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes)
+                    {
+                        string sqlLöschen = $"Delete from {Lagerverwaltung.SQLKunden} where Kundennummer = @Kundennummer";
+
+                        DatabaseHelper.ExecuteNonQuery(sqlLöschen,
+                            new SqlParameter("@Kundennummer", kundennr));
+
+                        MessageBox.Show("Kunde wurde erfolgreich gelöscht", "Ergebniss",
+                            MessageBoxButton.OK, MessageBoxImage.Information);
+                    }
+                }
+                else
+                {
+                    Lagerverwaltung.Modus = KundenModus.Undefiniert;
+                }
+            }
         }
 
         private void ArtikelNeu_Click(object sender, RoutedEventArgs e)

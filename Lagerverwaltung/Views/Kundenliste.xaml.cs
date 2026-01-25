@@ -54,7 +54,6 @@ namespace Lagerverwaltung.Views
             {
                 SelectedCustomer = row;
                 DialogResult = true;
-                Lagerverwaltung.Modus = KundenModus.Aendern;
                 Close();
             }
             else
@@ -90,6 +89,7 @@ namespace Lagerverwaltung.Views
         Undefiniert,
         Neu,
         Aendern,
+        Löschen,
         Abbruch
     }
 }
