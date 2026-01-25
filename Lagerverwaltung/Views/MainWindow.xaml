@@ -18,7 +18,7 @@
             <MenuItem Header="_Lager" Click="Lager_Click" />
             <MenuItem Header="_Warenausgang" Click="Warenausgang_Click" />
             <MenuItem Header="_Logging" Click="Logging_Click" IsEnabled="true"/>
-            <MenuItem Header="_Kunden" Click="Kunden_Click" IsEnabled="False"/>
+            <MenuItem Header="_Kunden" Click="Kunden_Click" IsEnabled="true"/>
             <MenuItem Header="_Rechnungen" Click="Rechnungen_Click" IsEnabled="False"/>
             <MenuItem Header="_Artikelnummern" Click="Artikelnummern_Click" IsEnabled="False"/>
         </Menu>

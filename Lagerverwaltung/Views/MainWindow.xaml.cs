@@ -67,6 +67,7 @@ namespace Lagerverwaltung.Views
         }
         private void Kunden_Click(object sender, RoutedEventArgs e)
         {
+            new Kunden().ShowDialog();
         }
         private void Rechnungen_Click(object sender, RoutedEventArgs e)
         {
