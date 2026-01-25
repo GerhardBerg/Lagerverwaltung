@@ -19,22 +19,26 @@ namespace Lagerverwaltung.Views
             Lagerverwaltung lagerverwaltung = new Lagerverwaltung();
             if (ApplicationDeployment.IsNetworkDeployed)
             {
-                Lagerverwaltung.SQLBestellung = "Bestellung";
-                Lagerverwaltung.SQLLager = "Lager";
-                Lagerverwaltung.SQLLogging = "Logging";
-                Lagerverwaltung.SQLWarenausgang = "Warenausgang";
-                Lagerverwaltung.SQLWareneingang = "Wareneingang";
-                Lagerverwaltung.SQLLagernummern = "Lagernummern";
+                Lagerverwaltung.SQLBestellung = "Prod_Bestellung";
+                Lagerverwaltung.SQLLager = "Prod_Lager";
+                Lagerverwaltung.SQLLogging = "Prod_Logging";
+                Lagerverwaltung.SQLWarenausgang = "Prod_Warenausgang";
+                Lagerverwaltung.SQLWareneingang = "Prod_Wareneingang";
+                Lagerverwaltung.SQLLagernummern = "Prod_Lagernummern";
+                Lagerverwaltung.SQLKunden = "Prod_Kunden";
+                Lagerverwaltung.SQLProjekte = "Prod_Projekte";
 
 
                 return "V" + ApplicationDeployment.CurrentDeployment.CurrentVersion.ToString();
             }
-            Lagerverwaltung.SQLBestellung = "Bestellung_Test";
-            Lagerverwaltung.SQLLager = "Lager_Test";
-            Lagerverwaltung.SQLLogging = "Logging_Test";
-            Lagerverwaltung.SQLWarenausgang = "Warenausgang_Test";
-            Lagerverwaltung.SQLWareneingang = "Wareneingang_Test";
-            Lagerverwaltung.SQLLagernummern = "Lagernummern_Test";
+            Lagerverwaltung.SQLBestellung = "Test_Bestellung";
+            Lagerverwaltung.SQLLager = "Test_Lager";
+            Lagerverwaltung.SQLLogging = "Test_Logging";
+            Lagerverwaltung.SQLWarenausgang = "Test_Warenausgang";
+            Lagerverwaltung.SQLWareneingang = "Test_Wareneingang";
+            Lagerverwaltung.SQLLagernummern = "Test_Lagernummern";
+            Lagerverwaltung.SQLKunden = "Test_Kunden";
+            Lagerverwaltung.SQLProjekte = "Test_Projekte";
             return "Testmodus";
         }
 
@@ -83,5 +87,7 @@ namespace Lagerverwaltung.Views
         public static string SQLWarenausgang { get; set; }
         public static string SQLWareneingang { get; set; }
         public static string SQLLagernummern { get; set; }
+        public static string SQLKunden { get; set; }
+        public static string SQLProjekte { get; set; }
     }
 }
