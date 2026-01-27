@@ -202,17 +202,18 @@ namespace Lagerverwaltung.Views
             }
         }
 
-        private void ArtikelNeu_Click(object sender, RoutedEventArgs e)
+        private void ProjektNeu_Click(object sender, RoutedEventArgs e)
         {
 
+            new Projekte(Projekte.ProjektModus.Neu).ShowDialog();
         }
-        private void ArtikelAendern_Click(object sender, RoutedEventArgs e)
+        private void ProjektAendern_Click(object sender, RoutedEventArgs e)
         {
-
+            new Projekte(Projekte.ProjektModus.Aendern).ShowDialog();
         }
-        private void ArtikelLoeschen_Click(object sender, RoutedEventArgs e)
+        private void ProjektLoeschen_Click(object sender, RoutedEventArgs e)
         {
-
+            new Projekte(Projekte.ProjektModus.Löschen).ShowDialog();
         }
 
         private void Info_Click(object sender, RoutedEventArgs e)

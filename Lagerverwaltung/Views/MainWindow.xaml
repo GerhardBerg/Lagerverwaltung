@@ -29,10 +29,10 @@
                 <MenuItem Header="_Löschen" Click="KundenLoeschen_Click"/>
                 </MenuItem>
 
-                <MenuItem Header="_Artikel">
-                    <MenuItem Header="_Neu" Click="ArtikelNeu_Click"/>
-                    <MenuItem Header="_Ändern" Click="ArtikelAendern_Click"/>
-                    <MenuItem Header="_Löschen" Click="ArtikelLoeschen_Click"/>
+                <MenuItem Header="_Projekt">
+                    <MenuItem Header="_Neu" Click="ProjektNeu_Click"/>
+                    <MenuItem Header="_Ändern" Click="ProjektAendern_Click"/>
+                    <MenuItem Header="_Löschen" Click="ProjektLoeschen_Click"/>
                 </MenuItem>
 
                 <MenuItem Header="_Hilfe">
