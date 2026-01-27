@@ -16,7 +16,7 @@
                   AutoGenerateColumns="True"
                   IsReadOnly="True"
                   SelectionMode="Single"
-                  MouseDoubleClick="dgKunden_MouseDoubleClick"
+                  MouseDoubleClick="DgKunden_MouseDoubleClick"
                   AutoGeneratingColumn="dgKundenliste_AutoGeneratingColumn"/>
     </DockPanel>
 </Window>

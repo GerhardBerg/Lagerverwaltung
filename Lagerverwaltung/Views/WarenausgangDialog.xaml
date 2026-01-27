@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:Lagerverwaltung.Views"
         mc:Ignorable="d"
-        Title="WarenausgangDialog" Height="200" Width="300">
+        Title="WarenausgangDialog" Height="250" Width="300">
     <Grid Margin="10">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -28,19 +28,22 @@
         <!-- Menge -->
         <StackPanel Orientation="Horizontal" Grid.Row="1" Margin="0,0,0,5">
             <Label Content="Menge:" Width="80"/>
-            <TextBox x:Name="txtMenge" Width="150"/>
+
+            <TextBox x:Name="txtMenge" Width="200"/>
         </StackPanel>
 
         <!-- Projekt -->
         <StackPanel Orientation="Horizontal" Grid.Row="2" Margin="0,0,0,5">
             <Label Content="Projekt:" Width="80"/>
-            <TextBox x:Name="txtProjekt" Width="150"/>
+            <ComboBox x:Name="cbProjekt" Width="200"
+                      SelectionChanged="cbFilter_SelectionChanged"/>
+            <TextBox x:Name="txtProjekt" Width="150" Visibility="Collapsed"/>
         </StackPanel>
 
         <!-- Kunde -->
         <StackPanel Orientation="Horizontal" Grid.Row="3" Margin="0,0,0,5">
             <Label Content="Kunde:" Width="80"/>
-            <TextBox x:Name="txtKunde" Width="150"/>
+            <ComboBox x:Name="cbKunden" Width="200" SelectionChanged="cbFilter_SelectionChanged"/>
         </StackPanel>
 
         <!-- Button -->

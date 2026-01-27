@@ -181,7 +181,7 @@ namespace Lagerverwaltung.Views
             if (dgLager.SelectedItem is LagerItem selectedItem)
             {
                 WarenausgangDialog dialog = new WarenausgangDialog(
-                    selectedItem.Teilenummer, selectedItem.Typ, selectedItem.Wert, selectedItem.Bezeichnung, selectedItem.Menge);
+                    selectedItem.Teilenummer, selectedItem.Typ, selectedItem.Wert, selectedItem.Bezeichnung, 1);
                 if (dialog.ShowDialog() == true)
                 {
                     int ausbuchMenge = dialog.Menge;

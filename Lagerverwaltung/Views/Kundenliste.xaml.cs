@@ -2,26 +2,31 @@
 using System;
 using System.Data;
 using System.Globalization;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using static Lagerverwaltung.Views.Kunden;
 
 namespace Lagerverwaltung.Views
 {
-    /// <summary>
-    /// Interaktionslogik für Kundenliste.xaml
-    /// </summary>
     public partial class Kundenliste : Window
     {
-
+        private readonly KundenModus _modus;
         public DataRowView SelectedCustomer { get; private set; }
 
-        public Kundenliste()
+        public Kundenliste(KundenModus modus)
         {
             InitializeComponent();
+            _modus = modus;
+            SetButtonText();
             LoadKundenListe();
         }
-
+        private void SetButtonText()
+        {
+            if (_modus == KundenModus.Aendern) { btnAusfuehren.Content = "ändern"; }
+            else if (_modus == KundenModus.Löschen) { btnAusfuehren.Content = "löschen"; }
+        }
         private void LoadKundenListe()
         {
             // Spaltennamen ggf. anpassen!
@@ -29,25 +34,19 @@ namespace Lagerverwaltung.Views
             DataTable dt = DatabaseHelper.ExecuteQuery(sql);
             dgKunden.ItemsSource = dt.DefaultView;
         }
-
         private void Uebernehmen_Click(object sender, RoutedEventArgs e)
         {
             TakeSelectionAndClose();
         }
-
         private void Abbrechen_Click(object sender, RoutedEventArgs e)
         {
             DialogResult = false;
-            Lagerverwaltung.Modus = KundenModus.Abbruch;
-
             Close();
         }
-
-        private void dgKunden_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+        private void DgKunden_MouseDoubleClick(object sender, MouseButtonEventArgs e)
         {
             TakeSelectionAndClose();
         }
-
         private void TakeSelectionAndClose()
         {
             if (dgKunden.SelectedItem is DataRowView row)
@@ -55,12 +54,25 @@ namespace Lagerverwaltung.Views
                 SelectedCustomer = row;
                 DialogResult = true;
                 Close();
+                DatenKundenListe(row);
             }
             else
             {
                 MessageBox.Show("Bitte einen Kunden auswählen.");
             }
         }
+        private void DatenKundenListe(DataRowView row)
+        {
+            if(_modus == KundenModus.Aendern)
+            {
+                Kunden.KundenÄndern(row);
+            }
+            else if (_modus == KundenModus.Löschen)
+            {
+                Kunden.KundenLöschen(row);
+            }
+
+        }       
         private void dgKundenliste_AutoGeneratingColumn(object sender, DataGridAutoGeneratingColumnEventArgs e)
         {
             // Prüfen ob Spalte ein DateTime ist
@@ -83,13 +95,5 @@ namespace Lagerverwaltung.Views
             if (e.PropertyName == "ErstelltAm")
                 e.Column.Header = "Erstellt";
         }
-    }
-    public enum KundenModus
-    {
-        Undefiniert,
-        Neu,
-        Aendern,
-        Löschen,
-        Abbruch
     }
 }

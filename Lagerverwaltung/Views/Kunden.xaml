@@ -38,7 +38,7 @@
             </Grid.RowDefinitions>
 
             <!-- Überschrift -->
-            <TextBlock Grid.Row="0"
+            <TextBlock x:Name="Ueberschrift"  Grid.Row="0"
                    Text="Neuen Kunden anlegen"
                    FontSize="22"
                    FontWeight="Bold"
