@@ -15,7 +15,7 @@
     <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
     <Deterministic>true</Deterministic>
     <IsWebBootstrapper>false</IsWebBootstrapper>
-    <PublishUrl>X:\Rechnungsprogramm_BASIC_v35\publish\</PublishUrl>
+    <PublishUrl>\\NAS-Urban\Urban\Veroeffentlichungen\Lagerverwaltung\</PublishUrl>
     <Install>true</Install>
     <InstallFrom>Unc</InstallFrom>
     <UpdateEnabled>true</UpdateEnabled>
@@ -25,9 +25,9 @@
     <UpdatePeriodically>false</UpdatePeriodically>
     <UpdateRequired>false</UpdateRequired>
     <MapFileExtensions>true</MapFileExtensions>
-    <InstallUrl>\\NAS-Urban\Download\Rechnungsprogramm_BASIC_v35\publish\</InstallUrl>
-    <UpdateUrl>\\NAS-Urban\Download\Rechnungsprogramm_BASIC_v35\publish\</UpdateUrl>
-    <ApplicationRevision>31</ApplicationRevision>
+    <InstallUrl>\\NAS-Urban\Urban\Veroeffentlichungen\Lagerverwaltung\</InstallUrl>
+    <UpdateUrl>\\NAS-Urban\Urban\Veroeffentlichungen\Lagerverwaltung\</UpdateUrl>
+    <ApplicationRevision>32</ApplicationRevision>
     <ApplicationVersion>1.0.0.%2a</ApplicationVersion>
     <UseApplicationTrust>false</UseApplicationTrust>
     <PublishWizardCompleted>true</PublishWizardCompleted>
