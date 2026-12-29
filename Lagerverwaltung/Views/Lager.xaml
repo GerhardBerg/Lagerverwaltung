@@ -53,8 +53,13 @@
           IsReadOnly="False"  
           SelectionMode="Extended"
           SelectionUnit="FullRow">
-
-        <DataGrid.Columns>
+            <DataGrid.CellStyle>
+                <Style TargetType="DataGridCell">
+                    <EventSetter Event="PreviewMouseLeftButtonDown"
+                     Handler="LagerZelle_PreviewMouseLeftButtonDown"/>
+                </Style>
+            </DataGrid.CellStyle>
+            <DataGrid.Columns>
             <DataGridTextColumn Header="Teilenummer" Binding="{Binding Teilenummer}" IsReadOnly="True"/>
             <DataGridTextColumn Header="Typ" Binding="{Binding Typ}" IsReadOnly="True"/>
             <DataGridTextColumn Header="Wert" Binding="{Binding Wert}" IsReadOnly="True"/>

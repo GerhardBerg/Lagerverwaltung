@@ -7,6 +7,7 @@ using System.Data.SqlClient;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 
 namespace Lagerverwaltung.Views
 {
@@ -14,6 +15,21 @@ namespace Lagerverwaltung.Views
     {
         bool aktualisiert = false;
         bool zurücksetzen = false;
+        private void LagerZelle_PreviewMouseLeftButtonDown(
+            object sender, MouseButtonEventArgs e)
+        {
+            if (e.ClickCount == 2 &&
+                sender is DataGridCell cell &&
+                cell.Column is DataGridTextColumn &&
+                cell.DataContext is LagerItem item)
+            {
+                dgLager.SelectedItem = item;
+                e.Handled = true;
+
+                BtnPositionAendern_Click(sender, e);
+            }
+        }
+
         private List<LagerItem> lagerListe = new List<LagerItem>();
         // Keine Bilddaten in die Übersicht laden, sondern nur die Information,
         // ob ein Foto vorhanden ist.
