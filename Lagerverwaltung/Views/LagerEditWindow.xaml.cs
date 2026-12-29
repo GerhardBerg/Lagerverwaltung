@@ -18,6 +18,7 @@ namespace Lagerverwaltung.Views
     {
         private const int MaxFotoBytes = 5 * 1024 * 1024;
         private readonly LagerItem _item;
+        private readonly string _urspruenglicherLieferant;
         private byte[] _foto;
         private bool _fotoGeaendert;
 
@@ -27,6 +28,7 @@ namespace Lagerverwaltung.Views
             Language = XmlLanguage.GetLanguage(CultureInfo.CurrentCulture.IetfLanguageTag);
             // Abbrechen darf keine Änderungen im DataGrid hinterlassen.
             _item = item.Kopie();
+            _urspruenglicherLieferant = (item.Lieferant ?? "").Trim();
             DataContext = _item;
             _foto = LadeFoto(_item.Teilenummer);
             AktualisiereFoto();
@@ -190,6 +192,8 @@ namespace Lagerverwaltung.Views
                 }
             }
 
+            string lieferant = tbLieferant.Text.Trim();
+            bool lieferantGeaendert = !string.Equals(lieferant, _urspruenglicherLieferant, StringComparison.Ordinal);
             string datenblatt = tbDatenblatt.Text.Trim();
             string bestellung = tbBestellung.Text.Trim();
             if ((datenblatt.Length != 0 && !IstGueltigerLink(datenblatt)) ||
@@ -206,6 +210,7 @@ namespace Lagerverwaltung.Views
                     Einzelpreis = @Einzelpreis, Lagermenge_min = @Minimum, Lagermenge_max = @Maximum,
                     Lagerplatz = @Lagerplatz, Letzte_Aktualisierung = @Datum,
                     DatenblattLink = @Datenblatt, BestellLink = @Bestellung"
+                    + (lieferantGeaendert ? ", Lieferant = @Lieferant" : "")
                     + (_fotoGeaendert ? ", Foto = @Foto" : "")
                     + " WHERE Teilenummer = @Teilenummer";
 
@@ -224,6 +229,9 @@ namespace Lagerverwaltung.Views
                     new SqlParameter("@Datenblatt", SqlDbType.NVarChar, 2048) { Value = datenblatt.Length == 0 ? (object)DBNull.Value : datenblatt },
                     new SqlParameter("@Bestellung", SqlDbType.NVarChar, 2048) { Value = bestellung.Length == 0 ? (object)DBNull.Value : bestellung }
                 };
+                if (lieferantGeaendert)
+                    parameter.Add(new SqlParameter("@Lieferant", SqlDbType.NVarChar, 255)
+                    { Value = lieferant.Length == 0 ? (object)DBNull.Value : lieferant });
                 if (_fotoGeaendert)
                     parameter.Add(new SqlParameter("@Foto", SqlDbType.VarBinary, -1) { Value = (object)_foto ?? DBNull.Value });
 

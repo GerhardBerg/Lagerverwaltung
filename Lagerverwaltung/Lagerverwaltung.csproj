@@ -27,7 +27,7 @@
     <MapFileExtensions>true</MapFileExtensions>
     <InstallUrl>\\NAS-Urban\Download\Rechnungsprogramm_BASIC_v35\publish\</InstallUrl>
     <UpdateUrl>\\NAS-Urban\Download\Rechnungsprogramm_BASIC_v35\publish\</UpdateUrl>
-    <ApplicationRevision>29</ApplicationRevision>
+    <ApplicationRevision>30</ApplicationRevision>
     <ApplicationVersion>1.0.0.%2a</ApplicationVersion>
     <UseApplicationTrust>false</UseApplicationTrust>
     <PublishWizardCompleted>true</PublishWizardCompleted>

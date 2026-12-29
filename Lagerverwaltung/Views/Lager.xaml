@@ -60,6 +60,7 @@
             <DataGridTextColumn Header="Wert" Binding="{Binding Wert}" IsReadOnly="True"/>
             <DataGridTextColumn Header="Menge" Binding="{Binding Menge}" IsReadOnly="True"/>
             <DataGridTextColumn Header="Bezeichnung" Binding="{Binding Bezeichnung}" IsReadOnly="True"/>
+            <DataGridTextColumn Header="Lieferant" Binding="{Binding Lieferant}" IsReadOnly="True" Width="140"/>
             <DataGridTextColumn Header="Einzelpreis" Binding="{Binding Einzelpreis, StringFormat={}{0:N2}}" IsReadOnly="True"/>
             <DataGridTextColumn Header="Minimum" Binding="{Binding Lagermenge_min}" IsReadOnly="True"/>
             <DataGridTextColumn Header="Maximum" Binding="{Binding Lagermenge_max}" IsReadOnly="True"/>

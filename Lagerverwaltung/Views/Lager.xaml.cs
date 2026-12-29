@@ -17,7 +17,7 @@ namespace Lagerverwaltung.Views
         private List<LagerItem> lagerListe = new List<LagerItem>();
         // Keine Bilddaten in die Übersicht laden, sondern nur die Information,
         // ob ein Foto vorhanden ist.
-        private const string LagerSpalten = "Teilenummer, Typ, Wert, Menge, Bezeichnung, Einzelpreis, " +
+        private const string LagerSpalten = "Teilenummer, Typ, Wert, Menge, Bezeichnung, Lieferant, Einzelpreis, " +
             "Lagermenge_min, Lagermenge_max, Lagerplatz, letzte_Aktualisierung, DatenblattLink, BestellLink, " +
             "CAST(CASE WHEN Foto IS NULL THEN 0 ELSE 1 END AS bit) AS HatFoto";
         private void LoadDependentFilter(string selectedTyp)
@@ -101,6 +101,7 @@ namespace Lagerverwaltung.Views
                 Typ = r["Typ"].ToString(),
                 Wert = r["Wert"].ToString(),
                 Bezeichnung = r["Bezeichnung"].ToString(),
+                Lieferant = r["Lieferant"].ToString(),
                 Menge = Convert.ToInt32(r["Menge"]),
                 Einzelpreis = Convert.ToDecimal(r["Einzelpreis"]),
                 Lagermenge_min = r["Lagermenge_min"] != DBNull.Value ? Convert.ToInt32(r["Lagermenge_min"]) : 0,
@@ -162,6 +163,7 @@ namespace Lagerverwaltung.Views
                 Wert = r["Wert"].ToString(),
                 Menge = Convert.ToInt32(r["Menge"]),
                 Bezeichnung = r["Bezeichnung"].ToString(),
+                Lieferant = r["Lieferant"].ToString(),
                 Einzelpreis = Convert.ToDecimal(r["Einzelpreis"]),
                 Lagermenge_min = r["Lagermenge_min"] == DBNull.Value
                     ? 0
@@ -322,6 +324,7 @@ namespace Lagerverwaltung.Views
         public string Wert { get; set; }
         public int Menge { get; set; }
         public string Bezeichnung { get; set; }
+        public string Lieferant { get; set; }
         public decimal Einzelpreis { get; set; }
         public int Lagermenge_min { get; set; }
         public int Lagermenge_max { get; set; }

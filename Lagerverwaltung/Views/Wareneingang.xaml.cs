@@ -79,8 +79,17 @@ namespace Lagerverwaltung.Views
                 return;
             }
             int wertCount = 0;
+            // Vor der ersten Buchung prüfen, damit keine Namen abgeschnitten werden.
+            if (ausgewählte.Any(x => (x.Lieferant ?? "").Trim().Length > 255))
+            {
+                MessageBox.Show("Ein Lieferantenname ist länger als 255 Zeichen. Bitte korrigieren.");
+                return;
+            }
+
             foreach (var wareneingang in ausgewählte)
             {
+                // Ein leerer Lieferant darf bei Nachlieferungen keinen bestehenden Namen löschen.
+                string lieferant = (wareneingang.Lieferant ?? "").Trim();
                 //als erstes schauen ob es den Typ schon gibt, wenn nicht Eingabefenster von Teiletypnummer (E,010=Widerstand,001=erster Typ wird automatisch vergeben)
                 // 1. Prüfen, ob Artikel (Typ+Wert) schon im Lager existiert
                 string checkSql = $"SELECT COUNT(*) FROM {Lagerverwaltung.SQLLager} WHERE Typ = @Typ";
@@ -107,8 +116,8 @@ namespace Lagerverwaltung.Views
                     }
                     decimal einzelpreis = wareneingang.Preis / wareneingang.Bestellmenge;
 
-                    string sqlInsert = $@"INSERT INTO {Lagerverwaltung.SQLLager} (Teilenummer,Typ, Wert, Menge, Bezeichnung, Einzelpreis, letzte_Aktualisierung) 
-                                     VALUES (@Teilenummer, @Typ, @Wert,  @Menge, @Bezeichnung, @Preis, @Datum)";
+                    string sqlInsert = $@"INSERT INTO {Lagerverwaltung.SQLLager} (Teilenummer,Typ, Wert, Menge, Bezeichnung, Einzelpreis, letzte_Aktualisierung, Lieferant) 
+                                     VALUES (@Teilenummer, @Typ, @Wert,  @Menge, @Bezeichnung, @Preis, @Datum, @Lieferant)";
                     DatabaseHelper.ExecuteNonQuery(sqlInsert,
                         new SqlParameter("@Teilenummer", teilenummer),
                         new SqlParameter("@Typ", wareneingang.Typ),
@@ -116,6 +125,8 @@ namespace Lagerverwaltung.Views
                         new SqlParameter("@Bezeichnung", wareneingang.Bezeichnung),
                         new SqlParameter("@Menge", wareneingang.Bestellmenge),
                         new SqlParameter("@Preis", einzelpreis),
+                        new SqlParameter("@Lieferant", SqlDbType.NVarChar, 255)
+                        { Value = lieferant.Length == 0 ? (object)DBNull.Value : lieferant },
                         new SqlParameter("@Datum", DateTime.Now));
                     string logging = DatabaseHelper.sqlLogging + $@"'Info', 'Lagerbuchung', 'Neuen Typ {wareneingang.Typ} und neue Teilenummer {teilenummer} angelegt')"; ;
                     DatabaseHelper.ExecuteNonQuery(logging);
@@ -147,12 +158,14 @@ namespace Lagerverwaltung.Views
                         {
                             // 3a. Wenn Typ + Wert vorhanden → Menge addieren
                             string sqlUpdate = $@"UPDATE {Lagerverwaltung.SQLLager} 
-                                        SET Menge = Menge + @Menge, letzte_Aktualisierung = @Datum 
+                                        SET Menge = Menge + @Menge, letzte_Aktualisierung = @Datum, Lieferant = COALESCE(@Lieferant, Lieferant) 
                                         WHERE Typ = @Typ AND Wert = @Wert";
                             DatabaseHelper.ExecuteNonQuery(sqlUpdate,
                                 new SqlParameter("@Menge", wareneingang.Bestellmenge),
                                 new SqlParameter("@Typ", wareneingang.Typ),
                                 new SqlParameter("@Wert", wareneingang.Wert),
+                                new SqlParameter("@Lieferant", SqlDbType.NVarChar, 255)
+                                { Value = lieferant.Length == 0 ? (object)DBNull.Value : lieferant },
                                 new SqlParameter("@Datum", DateTime.Now));
 
                             string logging = DatabaseHelper.sqlLogging + $@"'Info', 'Lagerbuchung', 'Artikel {teilenummerAlt} vorhanden, Menge {wareneingang.Bestellmenge} hinzugefügt')"; ;
@@ -162,13 +175,15 @@ namespace Lagerverwaltung.Views
                         {
                             // 3b. Wenn Typ + Wert vorhanden, Neuer Preis höher als alter Preis  → Menge addieren, Preis ändern
                             string sqlUpdate = $@"UPDATE {Lagerverwaltung.SQLLager} 
-                                        SET Menge = Menge + @Menge, Einzelpreis = @Einzelpreis, letzte_Aktualisierung = @Datum
+                                        SET Menge = Menge + @Menge, Einzelpreis = @Einzelpreis, letzte_Aktualisierung = @Datum, Lieferant = COALESCE(@Lieferant, Lieferant)
                                         WHERE Typ = @Typ AND Wert = @Wert";
                             DatabaseHelper.ExecuteNonQuery(sqlUpdate,
                                 new SqlParameter("@Menge", wareneingang.Bestellmenge),
                                 new SqlParameter("@Typ", wareneingang.Typ),
                                 new SqlParameter("@Wert", wareneingang.Wert),
                                 new SqlParameter("@Einzelpreis", einzelpreis),
+                                new SqlParameter("@Lieferant", SqlDbType.NVarChar, 255)
+                                { Value = lieferant.Length == 0 ? (object)DBNull.Value : lieferant },
                                 new SqlParameter("@Datum", DateTime.Now));
 
                             string logging = DatabaseHelper.sqlLogging + $@"'Info', 'Lagerbuchung', 'Artikel {teilenummerAlt} vorhanden, Menge {wareneingang.Bestellmenge}  hinzugefügt, Preis angepasst von {alterpreis} zu {einzelpreis}')"; ;
@@ -200,8 +215,8 @@ namespace Lagerverwaltung.Views
                         string neueTeilenummer = prefix + neueNummer.ToString("D3");
                         decimal einzelpreis = wareneingang.Preis / wareneingang.Bestellmenge;
 
-                        string sqlInsert = $@"INSERT INTO {Lagerverwaltung.SQLLager} (Teilenummer,Typ, Wert, Menge, Bezeichnung, Einzelpreis, letzte_Aktualisierung) 
-                                     VALUES (@Teilenummer, @Typ, @Wert,  @Menge, @Bezeichnung, @Einzelpreis, @Datum)";
+                        string sqlInsert = $@"INSERT INTO {Lagerverwaltung.SQLLager} (Teilenummer,Typ, Wert, Menge, Bezeichnung, Einzelpreis, letzte_Aktualisierung, Lieferant) 
+                                     VALUES (@Teilenummer, @Typ, @Wert,  @Menge, @Bezeichnung, @Einzelpreis, @Datum, @Lieferant)";
                         DatabaseHelper.ExecuteNonQuery(sqlInsert,
                             new SqlParameter("@Teilenummer", neueTeilenummer),
                             new SqlParameter("@Typ", wareneingang.Typ),
@@ -209,6 +224,8 @@ namespace Lagerverwaltung.Views
                             new SqlParameter("@Bezeichnung", wareneingang.Bezeichnung),
                             new SqlParameter("@Menge", wareneingang.Bestellmenge),
                             new SqlParameter("@Einzelpreis", einzelpreis),
+                            new SqlParameter("@Lieferant", SqlDbType.NVarChar, 255)
+                            { Value = lieferant.Length == 0 ? (object)DBNull.Value : lieferant },
                             new SqlParameter("@Datum", DateTime.Now));
                         string logging = DatabaseHelper.sqlLogging + $@"'Info', 'Lagerbuchung', 'Typ {wareneingang.Typ} vorhanden neue Teilenummer {neueTeilenummer} angelegt')"; ;
                         DatabaseHelper.ExecuteNonQuery(logging);
@@ -254,14 +271,22 @@ namespace Lagerverwaltung.Views
                 }
 
                 string insertSql = $@"
-                    INSERT INTO {Lagerverwaltung.SQLWareneingang} 
-                    ( Bestelldatum, Bestellmenge, Typ, Wert, Bezeichnung, Preis, Lieferant,Artikelnummer, Bestellnummer, Status, Lieferdatum)
-                    VALUES 
-                    ('{bestellung.Bestelldatum:yyyy-MM-dd}', {bestellung.Bestellmenge},
-                    '{bestellung.Typ}', '{bestellung.Wert}', '{bestellung.Bezeichnung}', {bestellung.Preis.ToString(System.Globalization.CultureInfo.InvariantCulture)}, 
-                    '{bestellung.Lieferant}','{bestellung.Artikelnummer}', '{bestellung.Bestellnummer}', 'nicht gebucht', '{bestellung.Lieferdatum:yyyy-MM-dd}')";
+                    INSERT INTO {Lagerverwaltung.SQLWareneingang}
+                    (Bestelldatum, Bestellmenge, Typ, Wert, Bezeichnung, Preis, Lieferant, Artikelnummer, Bestellnummer, Status, Lieferdatum)
+                    VALUES
+                    (@Bestelldatum, @Bestellmenge, @Typ, @Wert, @Bezeichnung, @Preis, @Lieferant, @Artikelnummer, @Bestellnummer, 'nicht gebucht', @Lieferdatum)";
 
-                DatabaseHelper.ExecuteNonQuery(insertSql);
+                DatabaseHelper.ExecuteNonQuery(insertSql,
+                    new SqlParameter("@Bestelldatum", bestellung.Bestelldatum.Date),
+                    new SqlParameter("@Bestellmenge", bestellung.Bestellmenge),
+                    new SqlParameter("@Typ", bestellung.Typ),
+                    new SqlParameter("@Wert", bestellung.Wert),
+                    new SqlParameter("@Bezeichnung", bestellung.Bezeichnung),
+                    new SqlParameter("@Preis", bestellung.Preis),
+                    new SqlParameter("@Lieferant", bestellung.Lieferant),
+                    new SqlParameter("@Artikelnummer", bestellung.Artikelnummer),
+                    new SqlParameter("@Bestellnummer", bestellung.Bestellnummer),
+                    new SqlParameter("@Lieferdatum", bestellung.Lieferdatum.Value.Date));
 
                 string updateStatusSql = $@"
                     UPDATE {Lagerverwaltung.SQLBestellung} 

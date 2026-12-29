@@ -44,6 +44,9 @@
                     <TextBox x:Name="tbMinimum" Text="{Binding Lagermenge_min, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" Grid.Row="4" Grid.Column="3" Margin="5"/>
                     <TextBlock Text="Lagermenge maximum" Grid.Row="5" Grid.Column="2" Margin="10,5" HorizontalAlignment="Right"/>
                     <TextBox x:Name="tbMaximum" Text="{Binding Lagermenge_max, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" Grid.Row="5" Grid.Column="3" Margin="5"/>
+                    <TextBlock Text="Lieferant" Grid.Row="6" Margin="0,5"/>
+                    <TextBox x:Name="tbLieferant" Grid.Row="6" Grid.Column="1" Margin="5" MaxLength="255"
+                             Text="{Binding Lieferant, UpdateSourceTrigger=PropertyChanged}"/>
                     <TextBlock Text="Lagerplatz" Grid.Row="6" Grid.Column="2" Margin="10,5" HorizontalAlignment="Right"/>
                     <TextBox Text="{Binding Lagerplatz, UpdateSourceTrigger=PropertyChanged}" Grid.Row="6" Grid.Column="3" Margin="5"/>
                 </Grid>
