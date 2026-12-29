@@ -125,7 +125,7 @@ namespace Lagerverwaltung.Views
 
         private void BtnAbbruch_Click(object sender, RoutedEventArgs e)
         {
-            string logging = DatabaseHelper.sqlLogging + $@" 'Fehler',
+            string logging = DatabaseHelper.sqlLogging + $@" 'Fehler','Abbruch'
                      'Eingeben einer neuen Teilenummer wurde Abgebrochen')"; ;
             DatabaseHelper.ExecuteNonQuery(logging);
             DialogResult = false;

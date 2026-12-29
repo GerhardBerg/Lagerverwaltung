@@ -39,7 +39,7 @@ namespace Lagerverwaltung.Views
         private void LadeLogs(string bedingung = "")
         {
             DataTable dt;
-            string query = $"SELECT Logzeit, Typ, Vorgang FROM {Lagerverwaltung.SQLLogging} order by Logzeit";
+            string query = $"SELECT Logzeit, Typ, Vorgang, Bemerkung FROM {Lagerverwaltung.SQLLogging} order by Logzeit";
             if (bedingung != "Alle" && bedingung != "")
             {
                 query += $" where Typ='{bedingung}'";

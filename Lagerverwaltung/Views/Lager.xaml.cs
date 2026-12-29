@@ -15,9 +15,14 @@ namespace Lagerverwaltung.Views
         bool aktualisiert = false;
         bool zurücksetzen = false;
         private List<LagerItem> lagerListe = new List<LagerItem>();
+        // Keine Bilddaten in die Übersicht laden, sondern nur die Information,
+        // ob ein Foto vorhanden ist.
+        private const string LagerSpalten = "Teilenummer, Typ, Wert, Menge, Bezeichnung, Einzelpreis, " +
+            "Lagermenge_min, Lagermenge_max, Lagerplatz, letzte_Aktualisierung, DatenblattLink, BestellLink, " +
+            "CAST(CASE WHEN Foto IS NULL THEN 0 ELSE 1 END AS bit) AS HatFoto";
         private void LoadDependentFilter(string selectedTyp)
         {
-            if (selectedTyp == "Bitte wählen")
+            if (string.IsNullOrEmpty(selectedTyp) || selectedTyp == "Bitte wählen")
             {
                 cmbWertFilter.ItemsSource = null;
                 cmbBezeichnungFilter.ItemsSource = null;
@@ -43,7 +48,7 @@ namespace Lagerverwaltung.Views
         }
         private void LoadDependentFilter2(string selectedTyp)
         {
-            if (selectedTyp == "Bitte wählen")
+            if (string.IsNullOrEmpty(selectedTyp) || selectedTyp == "Bitte wählen")
             {
                 cmbBezeichnungFilter.ItemsSource = null;
                 return;
@@ -64,15 +69,15 @@ namespace Lagerverwaltung.Views
         }
         private void LoadLager()
         {
-            string query = $"SELECT * FROM {Lagerverwaltung.SQLLager} WHERE 1=1";
+            string query = $"SELECT {LagerSpalten} FROM {Lagerverwaltung.SQLLager} WHERE 1=1";
             var parameters = new List<SqlParameter>();
 
-            if (cmbTypFilter.SelectedItem != null && cmbTypFilter.SelectedItem.ToString() != "Alle")
+            if (cmbTypFilter.SelectedItem != null && cmbTypFilter.SelectedItem.ToString() != "Alle" && cmbTypFilter.SelectedItem.ToString() != "Bitte wählen")
             {
                 query += " AND Typ = @Typ";
                 parameters.Add(new SqlParameter("@Typ", cmbTypFilter.SelectedItem.ToString()));
             }
-            if (cmbWertFilter.SelectedItem != null && cmbWertFilter.SelectedItem.ToString() != "Alle")
+            if (cmbWertFilter.SelectedItem != null && cmbWertFilter.SelectedItem.ToString() != "Alle" && cmbWertFilter.SelectedItem.ToString() != "Bitte wählen")
             {
                 query += " AND Wert = @Wert";
                 parameters.Add(new SqlParameter("@Wert", cmbWertFilter.SelectedItem.ToString()));
@@ -89,6 +94,9 @@ namespace Lagerverwaltung.Views
             var lagerListe = dt.AsEnumerable().Select(r => new LagerItem
             {
                 IsSelected = false,
+                HatFoto = Convert.ToBoolean(r["HatFoto"]),
+                DatenblattLink = r["DatenblattLink"].ToString(),
+                BestellLink = r["BestellLink"].ToString(),
                 Teilenummer = r["Teilenummer"].ToString(),
                 Typ = r["Typ"].ToString(),
                 Wert = r["Wert"].ToString(),
@@ -118,13 +126,13 @@ namespace Lagerverwaltung.Views
             if (comboBoxName == "cmbTypFilter" && !aktualisiert && !zurücksetzen)
             {
                 aktualisiert = true;
-                string selectedTyp = cmbTypFilter.SelectedItem.ToString();
+                string selectedTyp = cmbTypFilter.SelectedItem?.ToString();
                 LoadDependentFilter(selectedTyp);
             }
             else if (comboBoxName == "cmbWertFilter" && !aktualisiert && !zurücksetzen)
             {
                 aktualisiert = true;
-                string selectedTyp = cmbWertFilter.SelectedItem.ToString();
+                string selectedTyp = cmbWertFilter.SelectedItem?.ToString();
                 LoadDependentFilter2(selectedTyp);
             }
             else if (comboBoxName == "cmbBezeichnungFilter" && !aktualisiert && !zurücksetzen)
@@ -142,10 +150,13 @@ namespace Lagerverwaltung.Views
         }
         private void LoadLagerGrid()
         {
-            DataTable dt = DatabaseHelper.ExecuteQuery($"SELECT * FROM {Lagerverwaltung.SQLLager}");
+            DataTable dt = DatabaseHelper.ExecuteQuery($"SELECT {LagerSpalten} FROM {Lagerverwaltung.SQLLager}");
             lagerListe = dt.AsEnumerable().Select(r => new LagerItem
             {
                 IsSelected = false,
+                HatFoto = Convert.ToBoolean(r["HatFoto"]),
+                DatenblattLink = r["DatenblattLink"].ToString(),
+                BestellLink = r["BestellLink"].ToString(),
                 Teilenummer = r["Teilenummer"].ToString(),
                 Typ = r["Typ"].ToString(),
                 Wert = r["Wert"].ToString(),
@@ -160,7 +171,8 @@ namespace Lagerverwaltung.Views
                     : Convert.ToInt32(r["Lagermenge_max"]),
                 //Maximum = Convert.ToInt32(r["Lagermenge_max"]),
                 Lagerplatz = r["Lagerplatz"].ToString(),
-                Letzte_Aktualisierung = Convert.ToDateTime(r["letzte_Aktualisierung"])
+                Letzte_Aktualisierung = r["letzte_Aktualisierung"] == DBNull.Value
+                    ? DateTime.MinValue : Convert.ToDateTime(r["letzte_Aktualisierung"])
             }).ToList();
 
             dgLager.ItemsSource = lagerListe;
@@ -210,7 +222,7 @@ namespace Lagerverwaltung.Views
                                                 " + selectedItem.Einzelpreis.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + @",
                                               'gebucht')";
                     DatabaseHelper.ExecuteQuery(sqlAusgang);
-                    string logging = DatabaseHelper.sqlLogging + $@"'Info', 'Artikel {selectedItem.Teilenummer.Replace("'", "''")} wurden {ausbuchMenge} Stck. ausgebucht')"; ;
+                    string logging = DatabaseHelper.sqlLogging + $@"'Info', 'Warenausgang','Artikel {selectedItem.Teilenummer.Replace("'", "''")} wurden {ausbuchMenge} Stck. ausgebucht')"; ;
                     DatabaseHelper.ExecuteNonQuery(logging);
                     MessageBox.Show("Ausgewählte Positionen wurden ausgebucht.");
                 }
@@ -231,46 +243,60 @@ namespace Lagerverwaltung.Views
         }
         private void BtnPositionAendern_Click(object sender, RoutedEventArgs e)
         {
-            if (dgLager.SelectedItem is LagerItem selectedItem)
+            if (!(dgLager.SelectedItem is LagerItem selectedItem))
+                return;
+
+            try
             {
-                var editWindow = new LagerEditWindow(selectedItem);
+                var editWindow = new LagerEditWindow(selectedItem) { Owner = this };
                 if (editWindow.ShowDialog() == true)
                 {
-                    // Änderungen ins DataGrid übernehmen
-                    dgLager.Items.Refresh();
+                    LoadLager();
+                    dgLager.SelectedItem = dgLager.Items.OfType<LagerItem>()
+                        .FirstOrDefault(x => x.Teilenummer == selectedItem.Teilenummer);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this, "Die Position konnte nicht geladen oder aktualisiert werden:\n" + ex.Message,
+                    "Lagerverwaltung", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
 
-                    // Optional: Änderungen direkt in der Datenbank speichern
-                    string updateQuery = $@"
-                    UPDATE {Lagerverwaltung.SQLLager} SET
-                        Teilenummer = @Teilenummer,
-                        Typ = @Typ,
-                        Wert = @Wert,
-                        Menge = @Menge,
-                        Bezeichnung = @Bezeichnung,
-                        Einzelpreis = @Einzelpreis,
-                        Lagermenge_min = @Lagermenge_min,
-                        Lagermenge_max = @Lagermenge_max,
-                        Lagerplatz = @Lagerplatz,
-                        Letzte_Aktualisierung = @Letzte_Aktualisierung
-                    WHERE Teilenummer = @Teilenummer";
-
-                    DatabaseHelper.ExecuteNonQuery(updateQuery,
-                        new SqlParameter("@Teilenummer", selectedItem.Teilenummer),
-                        new SqlParameter("@Typ", selectedItem.Typ),
-                        new SqlParameter("@Wert", selectedItem.Wert),
-                        new SqlParameter("@Menge", selectedItem.Menge),
-                        new SqlParameter("@Bezeichnung", selectedItem.Bezeichnung),
-                        new SqlParameter("@Einzelpreis", selectedItem.Einzelpreis),
-                        new SqlParameter("@Lagermenge_min", selectedItem.Lagermenge_min),
-                        new SqlParameter("@Lagermenge_max", selectedItem.Lagermenge_max),
-                        new SqlParameter("@Lagerplatz", selectedItem.Lagerplatz),
-                        new SqlParameter("@Letzte_Aktualisierung", DateTime.Now));
-
-                    string logging = DatabaseHelper.sqlLogging + $@"'Info', 'Artikel {selectedItem.Teilenummer.Replace("'", "''")} wurden geändert')"; ;
-                    DatabaseHelper.ExecuteNonQuery(logging);
+        private void BtnFoto_Click(object sender, RoutedEventArgs e)
+        {
+            if ((sender as FrameworkElement)?.DataContext is LagerItem item)
+            {
+                try
+                {
+                    byte[] foto = LagerEditWindow.LadeFoto(item.Teilenummer);
+                    if (foto == null)
+                    {
+                        MessageBox.Show(this, "Für dieses Teil ist kein Foto vorhanden.");
+                        LoadLager();
+                        return;
+                    }
+                    LagerEditWindow.ZeigeFoto(this, foto, item.Teilenummer);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(this, "Das Foto konnte nicht geöffnet werden:\n" + ex.Message);
                 }
             }
         }
+
+        private void BtnDatenblatt_Click(object sender, RoutedEventArgs e)
+        {
+            if ((sender as FrameworkElement)?.DataContext is LagerItem item)
+                LagerEditWindow.OeffneLink(this, item.DatenblattLink);
+        }
+
+        private void BtnBestellung_Click(object sender, RoutedEventArgs e)
+        {
+            if ((sender as FrameworkElement)?.DataContext is LagerItem item)
+                LagerEditWindow.OeffneLink(this, item.BestellLink);
+        }
+
         private void BtnSchliessen_Click(object sender, RoutedEventArgs e)
         {
             this.Close();
@@ -300,6 +326,13 @@ namespace Lagerverwaltung.Views
         public int Lagermenge_min { get; set; }
         public int Lagermenge_max { get; set; }
         public string Lagerplatz { get; set; }
+        public string DatenblattLink { get; set; }
+        public string BestellLink { get; set; }
+        public bool HatFoto { get; set; }
+        public bool HatDatenblatt => !string.IsNullOrWhiteSpace(DatenblattLink);
+        public bool HatBestellLink => !string.IsNullOrWhiteSpace(BestellLink);
+
+        public LagerItem Kopie() => (LagerItem)MemberwiseClone();
         public DateTime Letzte_Aktualisierung { get; set; }
         public event PropertyChangedEventHandler PropertyChanged;
         protected void OnPropertyChanged(string name) =>

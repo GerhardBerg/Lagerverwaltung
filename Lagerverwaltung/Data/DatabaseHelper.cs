@@ -12,7 +12,7 @@ namespace Lagerverwaltung.Data
 {
     public static class DatabaseHelper
     {
-        public static string sqlLogging = $@"INSERT INTO {Lagerverwaltung.Views.Lagerverwaltung.SQLLogging} (Logzeit, Typ, Vorgang) VALUES ('{DateTime.Now:dd.MM.yyyy HH:mm}',";
+        public static string sqlLogging = $@"INSERT INTO {Lagerverwaltung.Views.Lagerverwaltung.SQLLogging} (Logzeit, Typ, Vorgang, Bemerkung) VALUES ('{DateTime.Now:dd.MM.yyyy HH:mm:ss}',";
         // Verbindung zu deiner SQL Express DB
         private static string connectionString =
             @"Server=LAPTOP-KELLER\SQLEXPRESS;Database=Lagerverwaltung;User Id=sa;Password=Jasmin02#1;";

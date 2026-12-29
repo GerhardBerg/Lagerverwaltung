@@ -117,7 +117,7 @@ namespace Lagerverwaltung.Views
                         new SqlParameter("@Menge", wareneingang.Bestellmenge),
                         new SqlParameter("@Preis", einzelpreis),
                         new SqlParameter("@Datum", DateTime.Now));
-                    string logging = DatabaseHelper.sqlLogging + $@"'Info', 'Neuen Typ {wareneingang.Typ} und neue Teilenummer {teilenummer} angelegt')"; ;
+                    string logging = DatabaseHelper.sqlLogging + $@"'Info', 'Lagerbuchung', 'Neuen Typ {wareneingang.Typ} und neue Teilenummer {teilenummer} angelegt')"; ;
                     DatabaseHelper.ExecuteNonQuery(logging);
                 }
                 else
@@ -155,7 +155,7 @@ namespace Lagerverwaltung.Views
                                 new SqlParameter("@Wert", wareneingang.Wert),
                                 new SqlParameter("@Datum", DateTime.Now));
 
-                            string logging = DatabaseHelper.sqlLogging + $@"'Info', 'Artikel {teilenummerAlt} vorhanden, Menge {wareneingang.Bestellmenge} hinzugefügt')"; ;
+                            string logging = DatabaseHelper.sqlLogging + $@"'Info', 'Lagerbuchung', 'Artikel {teilenummerAlt} vorhanden, Menge {wareneingang.Bestellmenge} hinzugefügt')"; ;
                             DatabaseHelper.ExecuteNonQuery(logging);
                         }
                         else
@@ -171,7 +171,7 @@ namespace Lagerverwaltung.Views
                                 new SqlParameter("@Einzelpreis", einzelpreis),
                                 new SqlParameter("@Datum", DateTime.Now));
 
-                            string logging = DatabaseHelper.sqlLogging + $@"'Info', 'Artikel {teilenummerAlt} vorhanden, Menge {wareneingang.Bestellmenge}  hinzugefügt, Preis angepasst von {alterpreis} zu {einzelpreis}')"; ;
+                            string logging = DatabaseHelper.sqlLogging + $@"'Info', 'Lagerbuchung', 'Artikel {teilenummerAlt} vorhanden, Menge {wareneingang.Bestellmenge}  hinzugefügt, Preis angepasst von {alterpreis} zu {einzelpreis}')"; ;
                             DatabaseHelper.ExecuteNonQuery(logging);
                         }
                     }
@@ -210,7 +210,7 @@ namespace Lagerverwaltung.Views
                             new SqlParameter("@Menge", wareneingang.Bestellmenge),
                             new SqlParameter("@Einzelpreis", einzelpreis),
                             new SqlParameter("@Datum", DateTime.Now));
-                        string logging = DatabaseHelper.sqlLogging + $@"'Info', 'Typ {wareneingang.Typ} vorhanden neue Teilenummer {neueTeilenummer} angelegt')"; ;
+                        string logging = DatabaseHelper.sqlLogging + $@"'Info', 'Lagerbuchung', 'Typ {wareneingang.Typ} vorhanden neue Teilenummer {neueTeilenummer} angelegt')"; ;
                         DatabaseHelper.ExecuteNonQuery(logging);
                     }
 
@@ -273,7 +273,7 @@ namespace Lagerverwaltung.Views
                 string checkSql = $"SELECT MAX(lfd_Nr) FROM {Lagerverwaltung.SQLWareneingang} ";
                 int letzterEintrag = DatabaseHelper.ExecuteScalar<int>(checkSql);
 
-                string logging = DatabaseHelper.sqlLogging + $@"'Info', 'Ware lfd_Nr. {bestellung.lfd_Nr} ist eingegangen - Wareneingang lfd_Nr. {letzterEintrag} gebucht')"; ;
+                string logging = DatabaseHelper.sqlLogging + $@"'Info', 'Wareneingang', 'Ware lfd_Nr. {bestellung.lfd_Nr} ist eingegangen - Wareneingang lfd_Nr. {letzterEintrag} gebucht')"; ;
                 DatabaseHelper.ExecuteNonQuery(logging);
             }
             MessageBox.Show("Wareneingang erfolgreich übernommen.");

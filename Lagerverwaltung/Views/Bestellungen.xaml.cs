@@ -151,7 +151,7 @@ namespace Lagerverwaltung.Views
 
                 DatabaseHelper.ExecuteNonQuery(sql);
                 LadeBestellungen();
-                string logging = DatabaseHelper.sqlLogging + $@" 'Info',
+                string logging = DatabaseHelper.sqlLogging + $@" 'Info', 'Bestellung',
                      'Bestellungen gespeichert {dpBestelldatum.SelectedDate:yyyy-MM-dd} , {txtBestellmenge.Text}, {typ}, {wert}, {txtBezeichnung.Text}, {preisText}, {txtLieferant.Text},{txtArtikelnummer.Text}, {txtBestellnummer.Text}')"; ;
                 DatabaseHelper.ExecuteNonQuery(logging);
                 MessageBox.Show("Bestellung gespeichert.");

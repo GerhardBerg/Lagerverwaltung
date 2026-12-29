@@ -1,0 +1,47 @@
+﻿LAGERVERWALTUNG – ERWEITERUNG FOTO / DATENBLATT / BESTELLUNG
+
+Passend zum hochgeladenen WPF-Projekt (.NET Framework 4.8, C# 7.3).
+
+1. SQL-Datenbank Lagerverwaltung sichern.
+2. In SSMS 01_SQL_Lager_erweitern.sql öffnen und ausführen.
+   Das Skript ergänzt dbo.Test_Lager und dbo.Prod_Lager, soweit vorhanden.
+   Bei beiden vorhandenen Tabellen werden sechs Spalten im Ergebnis angezeigt.
+   Die neuen Felder sind optional. Bei erneutem Ausführen werden vorhandene
+   passende Spalten nicht nochmals angelegt. Bei unerwarteten Typen wird
+   die Transaktion zurückgerollt.
+3. Das Visual-Studio-Projekt schließen bzw. laufendes Debugging beenden.
+   Bestehende Dateien sichern oder einen Git-Commit der bisherigen Version erstellen.
+   Die vier Dateien aus dem Ordner Views dieses ZIP-Pakets im Projektordner
+   Lagerverwaltung\Lagerverwaltung\Views ersetzen.
+   Es müssten nur vorhandene Dateien überschrieben, keine neuen Projektdateien
+   eingebunden werden. DatabaseHelper.cs und csproj bleiben unverändert.
+4. Projekt öffnen, Projektmappe neu erstellen und erst im Testmodus testen.
+5. Wenn alles funktioniert, wie gewohnt per ClickOnce veröffentlichen.
+   Die veröffentlichte Version verwendet weiterhin Prod_Lager.
+
+Funktion:
+- Position auswählen, Position ändern anklicken.
+- Foto auswählen, vergrößern oder entfernen. Maximal 5 MB pro Artikel.
+- Datenblatt- und Bestell-Link eingeben, mit Öffnen im Browser testen.
+- Speichern. Bei Abbruch (auch X oder Esc) bleibt der ursprüngliche Stand.
+- In der Lagerübersicht erscheinen drei neue Spalten mit Buttons.
+  Buttons sind deaktiviert, wenn die entsprechende Angabe fehlt.
+- Das Foto wird direkt in SQL gespeichert (VARBINARY(MAX)). Es ist deshalb
+  auch von anderen Rechnern verfügbar und Teil der Datenbanksicherung.
+  Die Bilddaten werden nur beim Öffnen eines Fotos oder der Änderungsmaske geladen.
+- URLs können leer sein; unterstützt werden HTTP und HTTPS (max. 2048 Zeichen).
+- Bei vielen Fotos die Datenbankgröße im Auge behalten (SQL Server Express).
+
+Testfälle:
+[ ] Ein vorhandenes Teil ohne Foto/Links anzeigen.
+[ ] Foto und beide Links speichern, Fenster erneut öffnen, Werte prüfen.
+[ ] Foto und Links in der Lagerübersicht öffnen.
+[ ] Ein anderes Foto wählen und Abbruch drücken; altes Foto bleibt erhalten.
+[ ] Foto entfernen, Links leeren, speichern; die drei Buttons sind deaktiviert.
+[ ] Ungültige URL und Bilddatei über 5 MB ausprobieren.
+[ ] Bestehende numerische Felder ändern und speichern, Filter testen.
+[ ] Auch auf einem zweiten Rechner die gespeicherten Angaben prüfen.
+
+Hinweis: XAML-XML, Eventhandler und Quelltext wurden statisch geprüft.
+Ein WPF-Build und ein Test an der echten SQL-Server-Datenbank sind in der
+Linux-Umgebung nicht möglich. Bitte vor der Veröffentlichung selbst testen.

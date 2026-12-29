@@ -10,11 +10,14 @@ namespace Lagerverwaltung.Views
 
     public partial class MainWindow : Window
     {
+        string versionsNr;
+        string txtVersion;
         public MainWindow()
         {
             InitializeComponent();
             var version = Assembly.GetExecutingAssembly().GetName().Version;
-            var txtVersion = GetPublishVersion();
+            versionsNr = Assembly.GetExecutingAssembly().GetName().Version.ToString();
+            txtVersion = GetPublishVersion();
             this.Title = $"Lagerverwaltung {txtVersion}";
         }
         public static string GetPublishVersion()
@@ -82,17 +85,14 @@ namespace Lagerverwaltung.Views
         {
             new Kunden(Kunden.KundenModus.Neu).ShowDialog();
         }
-
         private void KundenAendern_Click(object sender, RoutedEventArgs e)
         {
             new Kundenliste(Kunden.KundenModus.Aendern).ShowDialog();
-        }
-        
+        }       
         private void KundenLoeschen_Click(object sender, RoutedEventArgs e)
         {
             new Kundenliste(Kunden.KundenModus.Löschen).ShowDialog();
         }
-
         private void ProjektNeu_Click(object sender, RoutedEventArgs e)
         {
             new Projekte(Projekte.ProjektModus.Neu).ShowDialog();
@@ -105,10 +105,9 @@ namespace Lagerverwaltung.Views
         {
             new Projekte(Projekte.ProjektModus.Löschen).ShowDialog();
         }
-
         private void Info_Click(object sender, RoutedEventArgs e)
         {
-            MessageBox.Show("Lagerverwaltung\nVersion 1.0", "Info", MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show($"Lagerverwaltung\n{txtVersion}", "Info", MessageBoxButton.OK, MessageBoxImage.Information);
         }
     }
     public class Lagerverwaltung
